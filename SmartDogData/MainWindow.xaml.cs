@@ -120,7 +120,6 @@ namespace SmartDogData
         private bool _isSimulatingHot = false;
         private bool _isSimulatingCold = false;
         private bool _isSimulatingHungry = false;
-        private bool _isSimulatingPressure = false;
 
         private double _tempHotThreshold = 30.0;
         private double _tempColdThreshold = 18.0;
@@ -128,7 +127,6 @@ namespace SmartDogData
         private int _pressMaxThreshold = 2000;
 
         private long _selectedDeviceId = 1;
-        private long? _activePetId = null;
 
         public MainWindow()
         {
@@ -184,12 +182,11 @@ namespace SmartDogData
             }
         }
 
-         private void cbDeviceSelection_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+        private void cbDeviceSelection_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
         {
             if (cbDeviceSelection.SelectedItem is SimDevice selectedDev)
             {
                 _selectedDeviceId = selectedDev.Id;
-                _ = LoadActivePetForDeviceAsync(_selectedDeviceId);
 
                 if (_isWsConnected)
                 {
@@ -200,45 +197,6 @@ namespace SmartDogData
                     ConnectSupabaseWebSocket(_selectedDeviceId);
                 }
             }
-        }
-
-        private async Task LoadActivePetForDeviceAsync(long deviceId)
-        {
-            try
-            {
-                string requestUrl = $"{SupabaseUrl}/rest/v1/pet_devices?device_id=eq.{deviceId}&is_active=eq.true&select=pet_id";
-                using (var request = new HttpRequestMessage(HttpMethod.Get, requestUrl))
-                {
-                    request.Headers.Add("apikey", SupabaseKey);
-                    request.Headers.Add("Authorization", $"Bearer {SupabaseKey}");
-
-                    var response = await _httpClient.SendAsync(request);
-                    if (response.IsSuccessStatusCode)
-                    {
-                        string json = await response.Content.ReadAsStringAsync();
-                        using (var doc = JsonDocument.Parse(json))
-                        {
-                            var root = doc.RootElement;
-                            if (root.ValueKind == JsonValueKind.Array && root.GetArrayLength() > 0)
-                            {
-                                var first = root[0];
-                                if (first.TryGetProperty("pet_id", out var petIdProp) && petIdProp.ValueKind != JsonValueKind.Null)
-                                {
-                                    _activePetId = petIdProp.GetInt64();
-                                    Console.WriteLine($"[기기 연동 펫 조회 성공] Device={deviceId}, Pet={_activePetId}");
-                                    return;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"LoadActivePetForDeviceAsync Error: {ex.Message}");
-            }
-            _activePetId = null;
-            Console.WriteLine($"[기기 연동 펫 없음] Device={deviceId}");
         }
 
         private async Task ReconnectWsForDeviceAsync(long deviceId)
@@ -506,25 +464,6 @@ namespace SmartDogData
                         _wasPressed = false;
                         _detachedAfterPress = false;
                         await InsertEventLogAsync("이벤트해소", "압박", "정상", rawPressure, _state.Vibration, _state.Temperature);
-                    }
-
-                    if (_isSimulatingPressure)
-                    {
-                        rawPressure = _pressMaxThreshold + 200;
-                    }
-                    else if (_state.Lamp3 && _wasPressed)
-                    {
-                        if (!_isPlcConnected && _state.Pressure >= _pressMaxThreshold)
-                        {
-                            rawPressure = 500;
-                        }
-                        if (rawPressure < _pressMaxThreshold)
-                        {
-                            _state.Lamp3 = false;
-                            _wasPressed = false;
-                            _detachedAfterPress = false;
-                            _state.DogStatus = "정상";
-                        }
                     }
 
                     _state.Pressure = rawPressure;
@@ -1083,7 +1022,6 @@ namespace SmartDogData
                     var payload = new
                     {
                         device_id = _selectedDeviceId,
-                        pet_id = _activePetId,
                         event_name = eventName,
                         status_from = fromState,
                         status_to = toState,
@@ -1206,16 +1144,11 @@ namespace SmartDogData
             await UpdateSimulationTriggerAsync("force_hungry_event", true);
         }
 
-        private async void btnSimPressure_Click(object sender, RoutedEventArgs e)
-        {
-            await UpdateSimulationTriggerAsync("force_pressure_event", true);
-        }
-
         private async Task ApplySimulationTriggersToLampsAsync()
         {
             try
             {
-                string requestUrl = $"{SupabaseUrl}/rest/v1/simulation_triggers?id=eq.{_selectedDeviceId}&select=force_hot_event,force_cold_event,force_hungry_event,force_pressure_event";
+                string requestUrl = $"{SupabaseUrl}/rest/v1/simulation_triggers?id=eq.{_selectedDeviceId}&select=force_hot_event,force_cold_event,force_hungry_event";
                 using (var request = new HttpRequestMessage(HttpMethod.Get, requestUrl))
                 {
                     request.Headers.Add("apikey", SupabaseKey);
@@ -1231,31 +1164,16 @@ namespace SmartDogData
                             if (root.GetArrayLength() > 0)
                             {
                                 var item = root[0];
-                                
-                                bool hot = false;
-                                if (item.TryGetProperty("force_hot_event", out var hotProp))
-                                    hot = hotProp.GetBoolean();
-                                    
-                                bool cold = false;
-                                if (item.TryGetProperty("force_cold_event", out var coldProp))
-                                    cold = coldProp.GetBoolean();
-                                    
-                                bool hungry = false;
-                                if (item.TryGetProperty("force_hungry_event", out var hungryProp))
-                                    hungry = hungryProp.GetBoolean();
-                                    
-                                bool pressure = false;
-                                if (item.TryGetProperty("force_pressure_event", out var pressureProp))
-                                    pressure = pressureProp.GetBoolean();
+                                bool hot = item.GetProperty("force_hot_event").GetBoolean();
+                                bool cold = item.GetProperty("force_cold_event").GetBoolean();
+                                bool hungry = item.GetProperty("force_hungry_event").GetBoolean();
 
                                 _isSimulatingHot = hot;
                                 _isSimulatingCold = cold;
                                 _isSimulatingHungry = hungry;
-                                _isSimulatingPressure = pressure;
 
                                 if (hot || cold) _state.Lamp1 = true;
                                 if (hungry) _state.Lamp2 = true;
-                                if (pressure) _state.Lamp3 = true;
                             }
                         }
                     }

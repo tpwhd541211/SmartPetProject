@@ -255,11 +255,10 @@ namespace SmartDogSystem
             }
         }
 
-        /// <summary>앱 시작 시 DB에서 마지막 저장된 전원 및 착용 상태를 읽어 초기화합니다.</summary>
+        /// <summary>앱 시작 시 DB에서 마지막 저장된 전원 상태를 읽어 전원 인디케이터를 초기화합니다.</summary>
         private async Task InitCollarPowerFromDbAsync(long deviceId)
         {
             bool powerOn = await SupabaseService.GetCollarPowerAsync(deviceId);
-            bool isWearing = await SupabaseService.GetCollarWearingStatusAsync(deviceId);
             Dispatcher.Invoke(() =>
             {
                 if (powerOn)
@@ -267,26 +266,12 @@ namespace SmartDogSystem
                     elCollarPowerState.Fill = _normalBrush;
                     dsCollarPowerGlow.Color = ((SolidColorBrush)_normalBrush).Color;
                     txtCollarPowerState.Text = "목줄 전원: ON";
-                    
-                    if (isWearing)
-                    {
-                        txtDogStatus.Text = "정상";
-                        bdDogStatus.Background = _normalBrush;
-                    }
-                    else
-                    {
-                        txtDogStatus.Text = "미착용 (센서 떨어짐)";
-                        bdDogStatus.Background = _inactiveBrush;
-                    }
                 }
                 else
                 {
                     elCollarPowerState.Fill = _warningBrush;
                     dsCollarPowerGlow.Color = ((SolidColorBrush)_warningBrush).Color;
                     txtCollarPowerState.Text = "목줄 전원: OFF";
-                    
-                    txtDogStatus.Text = "미착용 (전원 OFF)";
-                    bdDogStatus.Background = _inactiveBrush;
                 }
             });
         }
@@ -1022,7 +1007,7 @@ namespace SmartDogSystem
 
         private async void LoadUserEventLogs()
         {
-            if (_currentPet == null)
+            if (_currentDevice == null)
             {
                 dgUserEventLogs.ItemsSource = null;
                 return;
@@ -1030,7 +1015,7 @@ namespace SmartDogSystem
 
             try
             {
-                var logs = await SupabaseService.GetEventLogsByPetAsync(_currentPet.Id);
+                var logs = await SupabaseService.GetEventLogsByDeviceAsync(_currentDevice.Id);
                 Dispatcher.Invoke(() =>
                 {
                     dgUserEventLogs.ItemsSource = logs;

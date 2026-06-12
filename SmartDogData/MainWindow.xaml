@@ -372,7 +372,6 @@
                             <Button x:Name="btnSimHot" Click="btnSimHot_Click" Content="더움 경고 발생" Width="130" Height="36" Margin="6,0" Background="#F43F5E" Style="{StaticResource ActionButtonStyle}"/>
                             <Button x:Name="btnSimCold" Click="btnSimCold_Click" Content="추움 경고 발생" Width="130" Height="36" Margin="6,0" Background="#0EA5E9" Style="{StaticResource ActionButtonStyle}"/>
                             <Button x:Name="btnSimHungry" Click="btnSimHungry_Click" Content="배고픔 경고 발생" Width="130" Height="36" Margin="6,0" Background="#F59E0B" Style="{StaticResource ActionButtonStyle}"/>
-                            <Button x:Name="btnSimPressure" Click="btnSimPressure_Click" Content="압박 경고 발생" Width="130" Height="36" Margin="6,0" Background="#8B5CF6" Style="{StaticResource ActionButtonStyle}"/>
                         </StackPanel>
                     </Grid>
                 </Border>

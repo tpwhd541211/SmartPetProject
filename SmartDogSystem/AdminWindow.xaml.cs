@@ -48,15 +48,14 @@ namespace SmartDogSystem
                     cbDeviceSelection.SelectedIndex = 0;
                 }
 
-                // 이벤트 로그용 반려견 필터 콤보박스 아이템 소스 설정
-                var pets = await SupabaseService.GetAllPetsAsync();
-                if (pets != null)
+                // 이벤트 로그용 기기 필터 콤보박스 아이템 소스 설정
+                if (devices != null)
                 {
-                    var filterList = new List<Pet>();
-                    filterList.Add(new Pet { Id = 0, Name = "전체 반려견" });
-                    filterList.AddRange(pets);
-                    cbFilterPet.ItemsSource = filterList;
-                    cbFilterPet.SelectedIndex = 0; // "전체 반려견" 기본 선택
+                    var filterList = new List<Device>();
+                    filterList.Add(new Device { Id = 0, SerialNumber = "전체 장비" });
+                    filterList.AddRange(devices);
+                    cbFilterDevice.ItemsSource = filterList;
+                    cbFilterDevice.SelectedIndex = 0; // "전체 장비" 기본 선택
                 }
 
                 var models = await SupabaseService.GetDeviceModelsAsync();
@@ -153,7 +152,7 @@ namespace SmartDogSystem
         {
             try
             {
-                if (cbFilterPet.SelectedValue is long selectedId)
+                if (cbFilterDevice.SelectedValue is long selectedId)
                 {
                     if (selectedId == 0)
                     {
@@ -162,7 +161,7 @@ namespace SmartDogSystem
                     }
                     else
                     {
-                        var logs = await SupabaseService.GetEventLogsByPetAsync(selectedId);
+                        var logs = await SupabaseService.GetEventLogsByDeviceAsync(selectedId);
                         dgEventLogs.ItemsSource = logs;
                     }
                 }
@@ -341,7 +340,7 @@ namespace SmartDogSystem
             }
         }
 
-        private async void cbFilterPet_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        private async void cbFilterDevice_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             await LoadEventLogsFilteredAsync();
         }

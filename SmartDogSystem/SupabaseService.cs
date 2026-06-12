@@ -229,15 +229,6 @@ namespace SmartDogSystem
         [JsonPropertyName("device_id")]
         public long DeviceId { get; set; }
 
-        [JsonPropertyName("pet_id")]
-        public long? PetId { get; set; }
-
-        [JsonPropertyName("pets")]
-        public Pet? Pet { get; set; }
-
-        public string PetName => Pet?.Name ?? "미지정";
-
-
         public string CreatedAtLocal
         {
             get
@@ -504,7 +495,7 @@ namespace SmartDogSystem
         {
             try
             {
-                string requestUrl = $"{SupabaseUrl}/rest/v1/event_logs?select=*,pets(*)&order=created_at.desc&limit={limit}";
+                string requestUrl = $"{SupabaseUrl}/rest/v1/event_logs?order=created_at.desc&limit={limit}";
                 using (var request = new HttpRequestMessage(HttpMethod.Get, requestUrl))
                 {
                     request.Headers.Add("apikey", SupabaseKey);
@@ -685,42 +676,6 @@ namespace SmartDogSystem
             catch (Exception ex)
             {
                 Console.WriteLine($"GetCollarPowerAsync Error: {ex.Message}");
-            }
-            return false;
-        }
-
-        // --- Collar State: 착용 상태 읽기 ---
-        public static async Task<bool> GetCollarWearingStatusAsync(long deviceId)
-        {
-            try
-            {
-                string requestUrl = $"{SupabaseUrl}/rest/v1/collar_state?id=eq.{deviceId}&select=wearing_status";
-                using (var request = new HttpRequestMessage(HttpMethod.Get, requestUrl))
-                {
-                    request.Headers.Add("apikey", SupabaseKey);
-                    request.Headers.Add("Authorization", $"Bearer {SupabaseKey}");
-
-                    var response = await _httpClient.SendAsync(request);
-                    if (response.IsSuccessStatusCode)
-                    {
-                        string json = await response.Content.ReadAsStringAsync();
-                        using (var doc = JsonDocument.Parse(json))
-                        {
-                            var root = doc.RootElement;
-                            if (root.ValueKind == JsonValueKind.Array && root.GetArrayLength() > 0)
-                            {
-                                if (root[0].TryGetProperty("wearing_status", out var wearProp) && wearProp.ValueKind != JsonValueKind.Null)
-                                {
-                                    return wearProp.GetBoolean();
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"GetCollarWearingStatusAsync Error: {ex.Message}");
             }
             return false;
         }
@@ -1166,7 +1121,7 @@ namespace SmartDogSystem
         {
             try
             {
-                string requestUrl = $"{SupabaseUrl}/rest/v1/event_logs?device_id=eq.{deviceId}&select=*,pets(*)&order=created_at.desc&limit={limit}";
+                string requestUrl = $"{SupabaseUrl}/rest/v1/event_logs?device_id=eq.{deviceId}&order=created_at.desc&limit={limit}";
                 using (var request = new HttpRequestMessage(HttpMethod.Get, requestUrl))
                 {
                     request.Headers.Add("apikey", SupabaseKey);
@@ -1186,59 +1141,6 @@ namespace SmartDogSystem
             }
             return null;
         }
-
-        // --- 특정 반려견 이벤트 로그 조회 API ---
-        public static async Task<List<EventLogItem>?> GetEventLogsByPetAsync(long petId, int limit = 50)
-        {
-            try
-            {
-                string requestUrl = $"{SupabaseUrl}/rest/v1/event_logs?pet_id=eq.{petId}&select=*,pets(*)&order=created_at.desc&limit={limit}";
-                using (var request = new HttpRequestMessage(HttpMethod.Get, requestUrl))
-                {
-                    request.Headers.Add("apikey", SupabaseKey);
-                    request.Headers.Add("Authorization", $"Bearer {SupabaseKey}");
-
-                    var response = await _httpClient.SendAsync(request);
-                    if (response.IsSuccessStatusCode)
-                    {
-                        string json = await response.Content.ReadAsStringAsync();
-                        return JsonSerializer.Deserialize<List<EventLogItem>>(json);
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"GetEventLogsByPetAsync Error: {ex.Message}");
-            }
-            return null;
-        }
-
-        // --- 전체 반려견 목록 가져오기 API ---
-        public static async Task<List<Pet>?> GetAllPetsAsync()
-        {
-            try
-            {
-                string requestUrl = $"{SupabaseUrl}/rest/v1/pets?select=*&order=name.asc";
-                using (var request = new HttpRequestMessage(HttpMethod.Get, requestUrl))
-                {
-                    request.Headers.Add("apikey", SupabaseKey);
-                    request.Headers.Add("Authorization", $"Bearer {SupabaseKey}");
-
-                    var response = await _httpClient.SendAsync(request);
-                    if (response.IsSuccessStatusCode)
-                    {
-                        string json = await response.Content.ReadAsStringAsync();
-                        return JsonSerializer.Deserialize<List<Pet>>(json);
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"GetAllPetsAsync Error: {ex.Message}");
-            }
-            return null;
-        }
-
 
         // --- 디바이스 삭제 API ---
         public static async Task<bool> DeleteDeviceAsync(long deviceId)
