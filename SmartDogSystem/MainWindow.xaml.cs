@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using System.Windows;
 
 namespace SmartDogSystem
@@ -9,30 +8,12 @@ namespace SmartDogSystem
         public MainWindow()
         {
             InitializeComponent();
-            
-            try
-            {
-                using (var db = new UserData())
-                {
-                    db.Database.EnsureCreated();
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"DB 초기화 실패: {ex.Message}");
-            }
         }
 
-        private void Cancel()
+        private async void btnLogin_Click(object sender, RoutedEventArgs e)
         {
-            txtID.Clear();
-            txtPW.Clear();
-        }
-
-        private void btnLogin_Click(object sender, RoutedEventArgs e)
-        {
-            var uid = txtID.Text;
-            var upw = txtPW.Text;
+            string uid = txtID.Text.Trim();
+            string upw = txtPW.Password.Trim();
 
             if (string.IsNullOrWhiteSpace(uid) || string.IsNullOrWhiteSpace(upw))
             {
@@ -40,40 +21,56 @@ namespace SmartDogSystem
                 return;
             }
 
+            btnLogin.IsEnabled = false;
             try
             {
-                using (UserData context = new UserData())
+                string? uuid = await SupabaseService.SignInAsync(uid, upw);
+                if (uuid != null)
                 {
-                    User? foundUser = context.Users?.FirstOrDefault(user => user.Id == uid && user.Pw == upw);
-                    if (foundUser != null)
+                    UserProfile? profile = await SupabaseService.GetProfileAsync(uuid);
+                    if (profile != null)
                     {
-                        GrantAccess(foundUser);
-                        Cancel();
-                        this.Close();
+                        if (profile.Role == "어드민대기")
+                        {
+                            MessageBox.Show("어드민 가입 승인 대기 중입니다.\n관리자의 승인이 완료된 후 로그인이 가능합니다.", "로그인 보류", MessageBoxButton.OK, MessageBoxImage.Information);
+                        }
+                        else if (profile.Role == "관리자" || profile.Role == "관리자(어드민)")
+                        {
+                            AdminWindow adminWindow = new AdminWindow(profile);
+                            adminWindow.Show();
+                            this.Close();
+                        }
+                        else
+                        {
+                            UserMonitorWindow monitorWindow = new UserMonitorWindow(profile);
+                            monitorWindow.Show();
+                            this.Close();
+                        }
                     }
                     else
                     {
-                        MessageBox.Show("미등록 회원 또는 비밀번호 불일치입니다.", "알림", MessageBoxButton.OK, MessageBoxImage.Warning);
-                        Cancel();
+                        MessageBox.Show("사용자 프로필을 불러오지 못했습니다.", "로그인 오류", MessageBoxButton.OK, MessageBoxImage.Error);
                     }
+                }
+                else
+                {
+                    MessageBox.Show("미등록 회원 또는 비밀번호가 불일치합니다.", "로그인 실패", MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"로그인 에러: {ex.Message}", "에러", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show($"로그인 처리 중 에러가 발생했습니다: {ex.Message}", "에러", MessageBoxButton.OK, MessageBoxImage.Error);
             }
-        }
-
-        public void GrantAccess(User loggedInUser)
-        {
-            SystemControl systemControl = new SystemControl(loggedInUser);
-            systemControl.Show();
+            finally
+            {
+                btnLogin.IsEnabled = true;
+            }
         }
 
         private void btnRegister_Click(object sender, RoutedEventArgs e)
         {
             RegisterWindow registerWindow = new RegisterWindow();
-            registerWindow.Show();
+            registerWindow.ShowDialog();
         }
     }
 }

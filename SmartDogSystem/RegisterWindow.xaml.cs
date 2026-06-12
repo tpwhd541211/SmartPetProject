@@ -1,7 +1,6 @@
 using System;
 using System.Linq;
 using System.Windows;
-using System.Windows.Controls;
 
 namespace SmartDogSystem
 {
@@ -12,84 +11,85 @@ namespace SmartDogSystem
             InitializeComponent();
         }
 
-        private void btnSave_Click(object sender, RoutedEventArgs e)
+        private async void btnSave_Click(object sender, RoutedEventArgs e)
         {
-            string newId = txtNewID.Text.Trim();
-            string newPw = txtNewPW.Password.Trim();
-            string newPwCheck = txtNewPWCheck.Password.Trim();
-            string newName = txtNewName.Text.Trim();
-            string newPhone = txtNewPhone.Text.Trim();
-            string newEmail = txtNewEmail.Text.Trim();
+            string id = txtNewID.Text.Trim();
+            string pw = txtNewPW.Password.Trim();
+            string pwCheck = txtNewPWCheck.Password.Trim();
+            string name = txtNewName.Text.Trim();
+            string phone = txtNewPhone.Text.Trim();
+            string dogName = txtNewDogName.Text.Trim();
+            bool requestAdmin = chkRequestAdmin.IsChecked ?? false;
 
-            string newRole = "";
-            if (txtNewRole.SelectedItem != null)
+            if (string.IsNullOrEmpty(id) || string.IsNullOrEmpty(pw) || string.IsNullOrEmpty(pwCheck) ||
+                string.IsNullOrEmpty(name) || string.IsNullOrEmpty(phone) || string.IsNullOrEmpty(dogName))
             {
-                var selectedItem = (ComboBoxItem)txtNewRole.SelectedItem;
-                newRole = selectedItem.Content.ToString() ?? "";
-            }
-
-            string newGender = "";
-            if (txtNewGender1.IsChecked == true) newGender = "남자";
-            else if (txtNewGender2.IsChecked == true) newGender = "여자";
-
-            string phoneDigits = new string(newPhone.Where(char.IsDigit).ToArray());
-            if (phoneDigits.Length == 11)
-            {
-                newPhone = $"{phoneDigits.Substring(0, 3)}-{phoneDigits.Substring(3, 4)}-{phoneDigits.Substring(7, 4)}";
-            }
-            else
-            {
-                MessageBox.Show("전화번호 11자리를 입력해 주세요.", "알림", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show("모든 항목을 입력해 주세요.", "알림", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
-            if (string.IsNullOrEmpty(newId) || string.IsNullOrEmpty(newPw) || string.IsNullOrEmpty(newPwCheck) || 
-                string.IsNullOrEmpty(newName) || string.IsNullOrEmpty(newPhone) || string.IsNullOrEmpty(newRole) || string.IsNullOrEmpty(newGender))
-            {
-                MessageBox.Show("모든 항목을 입력하세요.", "알림", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
-
-            if (newPw != newPwCheck)
+            if (pw != pwCheck)
             {
                 MessageBox.Show("비밀번호 확인이 일치하지 않습니다.", "알림", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
+            // Normalize Phone format
+            string phoneDigits = new string(phone.Where(char.IsDigit).ToArray());
+            if (phoneDigits.Length == 11)
+            {
+                phone = $"{phoneDigits.Substring(0, 3)}-{phoneDigits.Substring(3, 4)}-{phoneDigits.Substring(7, 4)}";
+            }
+            else
+            {
+                MessageBox.Show("올바른 전화번호 11자리를 입력해 주세요.", "알림", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            btnSave.IsEnabled = false;
             try
             {
-                using (UserData context = new UserData())
+                // 1. Supabase Auth 가입 진행
+                var (uuid, signUpError) = await SupabaseService.SignUpAsync(id, pw);
+                if (uuid != null)
                 {
-                    if (context.Users != null)
+                    // 2. Profiles 테이블 추가 정보 기입
+                    var profile = new UserProfile
                     {
-                        bool alreadyExists = context.Users.Any(user => user.Id == newId);
-                        if (alreadyExists)
-                        {
-                            MessageBox.Show("이미 사용 중인 아이디입니다.", "알림", MessageBoxButton.OK, MessageBoxImage.Warning);
-                            return;
-                        }
+                        Id = uuid,
+                        LoginId = id,
+                        Name = name,
+                        Phone = phone,
+                        DogName = dogName,
+                        Role = requestAdmin ? "어드민대기" : "일반사용자"
+                    };
 
-                        User newUser = new User
-                        {
-                            Id = newId,
-                            Pw = newPw,
-                            Name = newName,
-                            Phone = newPhone,
-                            Email = newEmail,
-                            Role = newRole,
-                            Gender = newGender
-                        };
-
-                        context.Users.Add(newUser);
-                        context.SaveChanges();
+                    var (success, dbError) = await SupabaseService.CreateProfileAsync(profile);
+                    if (success)
+                    {
+                        string msg = requestAdmin
+                            ? "회원가입 요청이 완료되었습니다!\n관리자가 승인해야 어드민 계정 로그인이 가능합니다."
+                            : "회원가입이 성공적으로 완료되었습니다!";
+                        MessageBox.Show(msg, "회원가입 성공", MessageBoxButton.OK, MessageBoxImage.Information);
+                        this.Close();
+                    }
+                    else
+                    {
+                        MessageBox.Show($"사용자 세부 데이터 등록에 실패했습니다.\n\n[Supabase DB 오류]: {dbError}", "가입 오류", MessageBoxButton.OK, MessageBoxImage.Error);
                     }
                 }
-                MessageBox.Show("회원가입이 완료되었습니다.", "알림", MessageBoxButton.OK, MessageBoxImage.Information);
-                this.Close();
+                else
+                {
+                    MessageBox.Show($"가입에 실패했습니다.\n\n[오류 원인]: {signUpError}", "가입 실패", MessageBoxButton.OK, MessageBoxImage.Warning);
+                }
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"저장 중 오류가 발생했습니다: {ex.Message}", "에러", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show($"가입 과정 중 에러가 발생했습니다: {ex.Message}", "에러", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally
+            {
+                btnSave.IsEnabled = true;
             }
         }
 

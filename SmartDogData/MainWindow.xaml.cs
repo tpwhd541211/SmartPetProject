@@ -53,6 +53,13 @@ namespace SmartDogData
 
         [JsonPropertyName("feeder_active")]
         public bool FeederActive { get; set; }
+
+        // 센서 착용 상태 (DI0 전원과 독립적)
+        [JsonPropertyName("fiber_active")]
+        public bool FiberActive { get; set; }
+
+        [JsonPropertyName("proximity_active")]
+        public bool ProximityActive { get; set; }
     }
 
     public partial class MainWindow : Window
@@ -85,8 +92,16 @@ namespace SmartDogData
         private bool _prevLamp0 = false;
         private bool _wasPressed = false;
         private string _prevLoggedStatus = "미착용";
-        private bool _fiberActive = false;
-        private bool _proximityActive = false;
+        private bool _fiberActive = true;
+        private bool _proximityActive = true;
+        private bool _di0Active = false;
+        private bool _prevDi0Raw = false;   // 물리 DI0 직전 틱 상태 (Rising Edge 감지용)
+        private bool _di1Active = false;
+        private bool _di2Active = false;
+        private bool _di3Active = false;
+        private DateTime? _powerOnTime = null;
+        private bool _prevLamp0DbState = false;    // DB에 마지막으로 저장된 전원 상태
+        private bool _prevWearingDbState = false;   // DB에 마지막으로 저장된 착용 상태
 
         private const int VIBRATION_THRESHOLD = 4000;
         private const int PRESSURE_THRESHOLD = 2000;
@@ -154,7 +169,15 @@ namespace SmartDogData
                     _fiberActive = (rawInput.Bits & (1 << 4)) != 0;
                     _proximityActive = (rawInput.Bits & (1 << 5)) != 0;
 
-                    di0 = _proximityActive || (rawInput.Bits & (1 << 0)) != 0; 
+                    // 물리 DI0 버튼 Rising Edge (0→1) 감지 → 내부 전원 상태 토글
+                    bool di0Raw = (rawInput.Bits & (1 << 0)) != 0;
+                    if (di0Raw && !_prevDi0Raw)
+                    {
+                        _di0Active = !_di0Active;
+                    }
+                    _prevDi0Raw = di0Raw;
+
+                    di0 = _di0Active;  // 토글로 유지되는 전원 상태
                     di1 = (rawInput.Bits & (1 << 1)) != 0; 
                     di2 = (rawInput.Bits & (1 << 2)) != 0; 
                     di3 = (rawInput.Bits & (1 << 3)) != 0; 
@@ -211,19 +234,68 @@ namespace SmartDogData
                     rawVibration = _state.Vibration;
                 }
 
-                di0 = _state.Lamp0; 
-                _fiberActive = _state.Lamp0;
-                _proximityActive = _state.Lamp0;
+                di0 = _di0Active;
+                di1 = _di1Active;
+                di2 = _di2Active;
+                di3 = _di3Active;
             }
 
             if (_state.AcActive) di1 = true;
             if (_state.HeaterActive) di2 = true;
             if (_state.FeederActive) di3 = true;
 
+            // 1분 미착용 시 자동 전원 OFF 로직
+            if (di0)
+            {
+                bool tempAttached = _fiberActive && _proximityActive;
+                if (!tempAttached)
+                {
+                    if (_powerOnTime == null)
+                    {
+                        _powerOnTime = DateTime.UtcNow;
+                    }
+                    else if ((DateTime.UtcNow - _powerOnTime.Value).TotalSeconds >= 60)
+                    {
+                        di0 = false;
+                        _di0Active = false;
+                        _powerOnTime = null;
+                    }
+                }
+                else
+                {
+                    _powerOnTime = null;
+                }
+            }
+            else
+            {
+                _powerOnTime = null;
+            }
+
             _state.Lamp0 = di0;
+
+            // 전원 상태가 변경되었을 때만 DB에 저장
+            if (_state.Lamp0 != _prevLamp0DbState)
+            {
+                _prevLamp0DbState = _state.Lamp0;
+                _ = SaveCollarPowerToDbAsync(_state.Lamp0);
+            }
+
+            bool isAttached = _fiberActive && _proximityActive; // Fiber와 Proximity 둘 다 켜져야 착용 상태
+
+            // 센서 착용 상태를 _state에 항상 반영 (전원과 독립적)
+            _state.FiberActive = _fiberActive;
+            _state.ProximityActive = _proximityActive;
+
+            // 착용 상태가 변경되었을 때만 DB에 저장
+            if (isAttached != _prevWearingDbState)
+            {
+                _prevWearingDbState = isAttached;
+                _ = SaveWearingStatusToDbAsync(isAttached);
+            }
 
             if (!_state.Lamp0)
             {
+                // 전원 OFF
                 _state.DogStatus = "미착용";
                 _state.Lamp1 = false;
                 _state.Lamp2 = false;
@@ -242,85 +314,111 @@ namespace SmartDogData
             }
             else
             {
-                _state.DogStatus = "정상";
-
-                if (!_prevLamp0 && _state.Lamp0 && _wasPressed)
+                // 전원 ON
+                if (!isAttached)
                 {
-                    _state.Pressure = 500;
-                    rawPressure = 500;
+                    // 센서 미착용 시
+                    _state.DogStatus = "미착용";
+                    _state.Lamp1 = false;
+                    _state.Lamp2 = false;
                     _state.Lamp3 = false;
-                    _wasPressed = false;
-                    await InsertEventLogAsync("이벤트해소", "압박", "정상", rawPressure, _state.Vibration, _state.Temperature);
-                }
+                    _state.AcActive = false;
+                    _state.HeaterActive = false;
+                    _state.FeederActive = false;
 
-                _state.Pressure = rawPressure;
-                _state.Vibration = rawVibration;
-                _state.Temperature = temperature;
-                _state.Humidity = humidity;
-
-                bool isTempOutOfRange = _state.Temperature < TEMP_COLD_THRESHOLD || _state.Temperature > TEMP_HOT_THRESHOLD;
-                bool isVibrating = _state.Vibration >= VIBRATION_THRESHOLD;
-
-                if (isTempOutOfRange && isVibrating)
-                {
-                    _state.Lamp1 = true;
-                    _state.DogStatus = _state.Temperature > TEMP_HOT_THRESHOLD ? "더움" : "추움";
-                }
-
-                if (_state.Lamp1)
-                {
-                    if (di1)
+                    if (!_isPlcConnected)
                     {
-                        _state.AcActive = true;
-                        _state.HeaterActive = false;
-                        _state.Temperature = Math.Max(_state.Temperature - 0.5, 23.0);
+                        _state.Temperature = 22.0;
+                        _state.Pressure = 500;
+                        _state.Vibration = 200;
                     }
-                    else if (di2)
+                }
+                else
+                {
+                    // 정상 착용 중일 때
+                    if (_prevLoggedStatus == "미착용" || _state.DogStatus == "미착용")
                     {
-                        _state.HeaterActive = true;
-                        _state.AcActive = false;
-                        _state.Temperature = Math.Min(_state.Temperature + 0.5, 23.0);
-                    }
-
-                    if (_state.Temperature > TEMP_COLD_THRESHOLD && _state.Temperature < TEMP_HOT_THRESHOLD)
-                    {
-                        _state.Lamp1 = false;
-                        _state.AcActive = false;
-                        _state.HeaterActive = false;
-                        string resolvedFrom = _state.DogStatus;
                         _state.DogStatus = "정상";
-                        await InsertEventLogAsync("이벤트해소", resolvedFrom, "정상", _state.Pressure, _state.Vibration, _state.Temperature);
                     }
-                }
 
-                if (!_state.Lamp1 && isVibrating)
-                {
-                    _state.Lamp2 = true;
-                    _state.DogStatus = "배고픔";
-                }
-
-                if (_state.Lamp2)
-                {
-                    if (di3)
+                    if (!_prevLamp0 && _state.Lamp0 && _wasPressed)
                     {
-                        _state.FeederActive = true;
-                        _state.Vibration = Math.Max(_state.Vibration - 200, 200);
+                        _state.Pressure = 500;
+                        rawPressure = 500;
+                        _state.Lamp3 = false;
+                        _wasPressed = false;
+                        await InsertEventLogAsync("이벤트해소", "압박", "정상", rawPressure, _state.Vibration, _state.Temperature);
                     }
 
-                    if (_state.Vibration < VIBRATION_THRESHOLD)
+                    _state.Pressure = rawPressure;
+                    _state.Vibration = rawVibration;
+                    _state.Temperature = temperature;
+                    _state.Humidity = humidity;
+
+                    bool isTempOutOfRange = _state.Temperature < TEMP_COLD_THRESHOLD || _state.Temperature > TEMP_HOT_THRESHOLD;
+                    bool isVibrating = _state.Vibration >= VIBRATION_THRESHOLD;
+
+                    if (isTempOutOfRange && isVibrating)
                     {
-                        _state.Lamp2 = false;
-                        _state.FeederActive = false;
-                        _state.DogStatus = "정상";
-                        await InsertEventLogAsync("이벤트해소", "배고픔", "정상", _state.Pressure, _state.Vibration, _state.Temperature);
+                        _state.Lamp1 = true;
+                        _state.DogStatus = _state.Temperature > TEMP_HOT_THRESHOLD ? "더움" : "추움";
                     }
-                }
 
-                if (_state.Pressure >= PRESSURE_THRESHOLD)
-                {
-                    _state.Lamp3 = true;
-                    _state.DogStatus = "압박";
-                    _wasPressed = true;
+                    if (_state.Lamp1)
+                    {
+                        if (di1)
+                        {
+                            _state.AcActive = true;
+                            _state.HeaterActive = false;
+                            _state.Temperature = Math.Max(_state.Temperature - 0.5, 23.0);
+                        }
+                        else if (di2)
+                        {
+                            _state.HeaterActive = true;
+                            _state.AcActive = false;
+                            _state.Temperature = Math.Min(_state.Temperature + 0.5, 23.0);
+                        }
+
+                        if (_state.Temperature > TEMP_COLD_THRESHOLD && _state.Temperature < TEMP_HOT_THRESHOLD)
+                        {
+                            _state.Lamp1 = false;
+                            _state.AcActive = false;
+                            _state.HeaterActive = false;
+                            string resolvedFrom = _state.DogStatus;
+                            _state.DogStatus = "정상";
+                            await InsertEventLogAsync("이벤트해소", resolvedFrom, "정상", _state.Pressure, _state.Vibration, _state.Temperature);
+                        }
+                    }
+
+                    if (!_state.Lamp1 && isVibrating)
+                    {
+                        _state.Lamp2 = true;
+                        _state.DogStatus = "배고픔";
+                    }
+
+                    if (_state.Lamp2)
+                    {
+                        if (di3)
+                        {
+                            _state.FeederActive = true;
+                            _state.Vibration = Math.Max(_state.Vibration - 200, 200);
+                        }
+
+                        if (_state.Vibration < VIBRATION_THRESHOLD)
+                        {
+                            _state.Lamp2 = false;
+                            _state.FeederActive = false;
+                            _state.DogStatus = "정상";
+                            await InsertEventLogAsync("이벤트해소", "배고픔", "정상", _state.Pressure, _state.Vibration, _state.Temperature);
+                        }
+                    }
+
+                    if (_state.Pressure >= PRESSURE_THRESHOLD)
+                    {
+                        _state.Lamp3 = true;
+                        _state.DogStatus = "압박";
+                        _wasPressed = true;
+                    }
                 }
             }
 
@@ -343,7 +441,7 @@ namespace SmartDogData
 
             _prevLamp0 = _state.Lamp0;
 
-            UpdateUi();
+            UpdateUi(di0, di1, di2, di3);
 
             await BroadcastSensorDataAsync();
 
@@ -369,11 +467,11 @@ namespace SmartDogData
             }
         }
 
-        private void UpdateUi()
+        private void UpdateUi(bool di0, bool di1, bool di2, bool di3)
         {
-            txtFiberSensor.Text = _fiberActive ? "착용 중" : "미착용";
+            txtFiberSensor.Text = _fiberActive ? "착용" : "미착용";
             txtFiberSensor.Foreground = _fiberActive ? _active1Brush : _active2Brush;
-            txtProximitySensor.Text = _proximityActive ? "착용 중" : "미착용";
+            txtProximitySensor.Text = _proximityActive ? "착용" : "미착용";
             txtProximitySensor.Foreground = _proximityActive ? _active1Brush : _active2Brush;
 
             if (!txtPressure.IsFocused) txtPressure.Text = _state.Pressure.ToString();
@@ -381,10 +479,13 @@ namespace SmartDogData
             if (!txtTemperature.IsFocused) txtTemperature.Text = $"{_state.Temperature:F1}";
             if (!txtHumidity.IsFocused) txtHumidity.Text = $"{_state.Humidity:F1}";
 
-            elDI1.Fill = _state.Lamp0 ? _active1Brush : _inactiveBrush;
-            elDI2.Fill = _state.AcActive ? _active1Brush : _inactiveBrush;
-            elDI3.Fill = _state.HeaterActive ? _active1Brush : _inactiveBrush;
-            elDI4.Fill = _state.FeederActive ? _active1Brush : _inactiveBrush;
+            txtCollarPower.Text = di0 ? "전원 ON" : "전원 OFF";
+            txtCollarPower.Foreground = di0 ? _active1Brush : _active2Brush;
+
+            elDI1.Fill = di0 ? _active1Brush : _inactiveBrush;
+            elDI2.Fill = di1 ? _active1Brush : _inactiveBrush;
+            elDI3.Fill = di2 ? _active1Brush : _inactiveBrush;
+            elDI4.Fill = di3 ? _active1Brush : _inactiveBrush;
 
             elDO1.Fill = _state.Lamp0 ? _active2Brush : _inactiveBrush;
             elDO2.Fill = _state.Lamp1 ? _active2Brush : _inactiveBrush;
@@ -392,43 +493,81 @@ namespace SmartDogData
             elDO4.Fill = _state.Lamp3 ? _active2Brush : _inactiveBrush;
         }
 
-        private void elDO1_MouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        private async void elDI1_MouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
         {
-            _state.Lamp0 = !_state.Lamp0;
-            UpdateUi();
-        }
-        private void elDO1_MouseUp(object sender, System.Windows.Input.MouseButtonEventArgs e) { }
-
-        private void elDO2_MouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
-        {
-            if (!_state.Lamp0) return;
-            _state.AcActive = true;
-            _state.HeaterActive = false;
-        }
-        private void elDO2_MouseUp(object sender, System.Windows.Input.MouseButtonEventArgs e)
-        {
-            _state.AcActive = false;
+            if (_isPlcConnected) return;
+            if (e.ChangedButton == System.Windows.Input.MouseButton.Left)
+            {
+                _di0Active = !_di0Active;
+                e.Handled = true;
+                await ProcessPlcDataAsync();
+            }
         }
 
-        private void elDO3_MouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        private async void elDI2_MouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
         {
-            if (!_state.Lamp0) return;
-            _state.HeaterActive = true;
-            _state.AcActive = false;
-        }
-        private void elDO3_MouseUp(object sender, System.Windows.Input.MouseButtonEventArgs e)
-        {
-            _state.HeaterActive = false;
+            if (_isPlcConnected) return;
+            if (e.ChangedButton == System.Windows.Input.MouseButton.Left)
+            {
+                _di1Active = true;
+                e.Handled = true;
+                await ProcessPlcDataAsync();
+            }
         }
 
-        private void elDO4_MouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        private async void elDI2_MouseUp(object sender, System.Windows.Input.MouseButtonEventArgs e)
         {
-            if (!_state.Lamp0) return;
-            _state.FeederActive = true;
+            if (_isPlcConnected) return;
+            if (e.ChangedButton == System.Windows.Input.MouseButton.Left)
+            {
+                _di1Active = false;
+                e.Handled = true;
+                await ProcessPlcDataAsync();
+            }
         }
-        private void elDO4_MouseUp(object sender, System.Windows.Input.MouseButtonEventArgs e)
+
+        private async void elDI3_MouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
         {
-            _state.FeederActive = false;
+            if (_isPlcConnected) return;
+            if (e.ChangedButton == System.Windows.Input.MouseButton.Left)
+            {
+                _di2Active = true;
+                e.Handled = true;
+                await ProcessPlcDataAsync();
+            }
+        }
+
+        private async void elDI3_MouseUp(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            if (_isPlcConnected) return;
+            if (e.ChangedButton == System.Windows.Input.MouseButton.Left)
+            {
+                _di2Active = false;
+                e.Handled = true;
+                await ProcessPlcDataAsync();
+            }
+        }
+
+        private async void elDI4_MouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            if (_isPlcConnected) return;
+            if (e.ChangedButton == System.Windows.Input.MouseButton.Left)
+            {
+                _di3Active = true;
+                e.Handled = true;
+                await ProcessPlcDataAsync();
+            }
+        }
+
+        private async void elDI4_MouseUp(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            if (_isPlcConnected) return;
+            if (e.ChangedButton == System.Windows.Input.MouseButton.Left)
+            {
+                _di3Active = false;
+                e.Handled = true;
+                await ProcessPlcDataAsync();
+            }
         }
 
         private async void ConnectSupabaseWebSocket()
@@ -582,6 +721,85 @@ namespace SmartDogData
             }
         }
 
+        /// <summary>collar_state 테이블 (id=1 행)에 전원 상태를 UPSERT합니다.</summary>
+        private async Task SaveCollarPowerToDbAsync(bool powerOn)
+        {
+            try
+            {
+                string requestUrl = $"{SupabaseUrl}/rest/v1/collar_state";
+                using (var request = new HttpRequestMessage(HttpMethod.Post, requestUrl))
+                {
+                    request.Headers.Add("apikey", SupabaseKey);
+                    request.Headers.Add("Authorization", $"Bearer {SupabaseKey}");
+                    request.Headers.Add("Prefer", "resolution=merge-duplicates");
+
+                    var payload = new
+                    {
+                        id = 1,
+                        collar_power = powerOn,
+                        updated_at = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ")
+                    };
+
+                    string json = JsonSerializer.Serialize(payload);
+                    request.Content = new StringContent(json, Encoding.UTF8, "application/json");
+
+                    var response = await _httpClient.SendAsync(request);
+                    if (!response.IsSuccessStatusCode)
+                    {
+                        string err = await response.Content.ReadAsStringAsync();
+                        Console.WriteLine($"[전원상태 DB 저장 실패] {response.StatusCode} - {err}");
+                    }
+                    else
+                    {
+                        Console.WriteLine($"[전원상태 DB 저장 성공] collar_power = {powerOn}");
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"SaveCollarPowerToDbAsync Error: {ex.Message}");
+            }
+        }
+
+        private async Task SaveWearingStatusToDbAsync(bool isWearing)
+        {
+            try
+            {
+                string requestUrl = $"{SupabaseUrl}/rest/v1/collar_state";
+                using (var request = new HttpRequestMessage(HttpMethod.Post, requestUrl))
+                {
+                    request.Headers.Add("apikey", SupabaseKey);
+                    request.Headers.Add("Authorization", $"Bearer {SupabaseKey}");
+                    request.Headers.Add("Prefer", "resolution=merge-duplicates");
+
+                    var payload = new
+                    {
+                        id = 1,
+                        wearing_status = isWearing,
+                        updated_at = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ")
+                    };
+
+                    string json = JsonSerializer.Serialize(payload);
+                    request.Content = new StringContent(json, Encoding.UTF8, "application/json");
+
+                    var response = await _httpClient.SendAsync(request);
+                    if (!response.IsSuccessStatusCode)
+                    {
+                        string err = await response.Content.ReadAsStringAsync();
+                        Console.WriteLine($"[착용상태 DB 저장 실패] {response.StatusCode} - {err}");
+                    }
+                    else
+                    {
+                        Console.WriteLine($"[착용상태 DB 저장 성공] wearing_status = {isWearing}");
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"SaveWearingStatusToDbAsync Error: {ex.Message}");
+            }
+        }
+
         private async Task InsertEventLogAsync(string eventName, string fromState, string toState, int press, int vibe, double temp)
         {
             try
@@ -673,6 +891,67 @@ namespace SmartDogData
             _wsCts?.Cancel();
             _webSocket?.Dispose();
             base.OnClosed(e);
+        }
+
+        private async Task UpdateSimulationTriggerAsync(string fieldName, bool value)
+        {
+            try
+            {
+                string requestUrl = $"{SupabaseUrl}/rest/v1/simulation_triggers?id=eq.1";
+                using (var request = new HttpRequestMessage(HttpMethod.Patch, requestUrl))
+                {
+                    request.Headers.Add("apikey", SupabaseKey);
+                    request.Headers.Add("Authorization", $"Bearer {SupabaseKey}");
+
+                    var payload = new Dictionary<string, bool> { { fieldName, value } };
+                    string json = JsonSerializer.Serialize(payload);
+                    request.Content = new StringContent(json, Encoding.UTF8, "application/json");
+
+                    var response = await _httpClient.SendAsync(request);
+                    if (!response.IsSuccessStatusCode)
+                    {
+                        Console.WriteLine($"Error patching trigger: {response.StatusCode}");
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error patching simulation trigger: {ex.Message}");
+            }
+        }
+
+        private async void btnSimHot_Click(object sender, RoutedEventArgs e)
+        {
+            await UpdateSimulationTriggerAsync("force_hot_event", true);
+        }
+
+        private async void btnSimCold_Click(object sender, RoutedEventArgs e)
+        {
+            await UpdateSimulationTriggerAsync("force_cold_event", true);
+        }
+
+        private async void btnSimHungry_Click(object sender, RoutedEventArgs e)
+        {
+            await UpdateSimulationTriggerAsync("force_hungry_event", true);
+        }
+
+        private async void btnSimPressure_Click(object sender, RoutedEventArgs e)
+        {
+            await UpdateSimulationTriggerAsync("force_pressure_event", true);
+        }
+
+        private async void txtFiberSensor_MouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            if (_isPlcConnected) return;
+            _fiberActive = !_fiberActive;
+            await ProcessPlcDataAsync();
+        }
+
+        private async void txtProximitySensor_MouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            if (_isPlcConnected) return;
+            _proximityActive = !_proximityActive;
+            await ProcessPlcDataAsync();
         }
     }
 }
