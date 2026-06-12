@@ -72,6 +72,15 @@ namespace SmartDogSystem
         private Device? _currentDevice = null;
         private bool _isConnectingWs = false;
 
+        // 프리미엄 기능용 변수
+        private double _batteryLevel = 98.4;
+        private int _rssi = -65;
+        private Random _random = new Random();
+        private DateTime? _lastFeedingTime = null;
+        private List<EventLogItem> _allLogs = new List<EventLogItem>();
+        private double _tempSum = 0;
+        private int _tempCount = 0;
+
         public UserMonitorWindow(UserProfile userProfile)
         {
             InitializeComponent();
@@ -204,6 +213,14 @@ namespace SmartDogSystem
                 _isHeaterOn = false;
                 _isFeederOn = false;
 
+                // 프리미엄 기능 리셋
+                _batteryLevel = 98.4;
+                _rssi = -65;
+                _lastFeedingTime = null;
+                _tempSum = 0;
+                _tempCount = 0;
+                _allLogs.Clear();
+
                 Dispatcher.Invoke(() =>
                 {
                     btnAc.ClearValue(System.Windows.Controls.Control.BackgroundProperty);
@@ -212,6 +229,18 @@ namespace SmartDogSystem
                     btnHeater.ClearValue(System.Windows.Controls.Control.ForegroundProperty);
                     btnFeeder.ClearValue(System.Windows.Controls.Control.BackgroundProperty);
                     btnFeeder.ClearValue(System.Windows.Controls.Control.ForegroundProperty);
+
+                    txtCollarBattery.Text = "🔋 배터리: --%";
+                    txtCollarRssi.Text = "📶 신호: --";
+                    pbStress.Value = 0;
+                    txtStressScore.Text = "--%";
+                    txtStressStatus.Text = "상태: --";
+                    txtAcState.Text = "대기 중";
+                    txtHeaterState.Text = "대기 중";
+                    txtLastFeedingTime.Text = "없음";
+                    txtSummaryFeedCount.Text = "0회";
+                    txtSummaryAlertCount.Text = "0회";
+                    txtSummaryAvgTemp.Text = "--.- ℃";
 
                     VibrationValues.Clear();
                     PressureValues.Clear();
@@ -239,6 +268,9 @@ namespace SmartDogSystem
                     elCollarPowerState.Fill = _inactiveBrush;
                     SetLockState(false);
                 }
+
+                // 오늘의 요약 정보 및 데이터 로드
+                LoadUserEventLogs();
             }
         }
 
@@ -255,10 +287,11 @@ namespace SmartDogSystem
             }
         }
 
-        /// <summary>앱 시작 시 DB에서 마지막 저장된 전원 상태를 읽어 전원 인디케이터를 초기화합니다.</summary>
+        /// <summary>앱 시작 시 DB에서 마지막 저장된 전원 및 착용 상태를 읽어 초기화합니다.</summary>
         private async Task InitCollarPowerFromDbAsync(long deviceId)
         {
             bool powerOn = await SupabaseService.GetCollarPowerAsync(deviceId);
+            bool isWearing = await SupabaseService.GetCollarWearingStatusAsync(deviceId);
             Dispatcher.Invoke(() =>
             {
                 if (powerOn)
@@ -266,12 +299,26 @@ namespace SmartDogSystem
                     elCollarPowerState.Fill = _normalBrush;
                     dsCollarPowerGlow.Color = ((SolidColorBrush)_normalBrush).Color;
                     txtCollarPowerState.Text = "목줄 전원: ON";
+                    
+                    if (isWearing)
+                    {
+                        txtDogStatus.Text = "정상";
+                        bdDogStatus.Background = _normalBrush;
+                    }
+                    else
+                    {
+                        txtDogStatus.Text = "미착용 (센서 떨어짐)";
+                        bdDogStatus.Background = _inactiveBrush;
+                    }
                 }
                 else
                 {
                     elCollarPowerState.Fill = _warningBrush;
                     dsCollarPowerGlow.Color = ((SolidColorBrush)_warningBrush).Color;
                     txtCollarPowerState.Text = "목줄 전원: OFF";
+                    
+                    txtDogStatus.Text = "미착용 (전원 OFF)";
+                    bdDogStatus.Background = _inactiveBrush;
                 }
             });
         }
@@ -455,6 +502,7 @@ namespace SmartDogSystem
         private void UpdateCollarUI(CollarStatus status)
         {
             _lastStatus = status;
+            string signalStrength = "좋음";
 
             // 목줄 전원 인디케이터 실시간 갱신
             if (status.Lamp0)
@@ -482,6 +530,17 @@ namespace SmartDogSystem
                 txtDogStatus.Foreground = Brushes.White;
                 bdDogStatus.Background = _inactiveBrush;
 
+                // 프리미엄 UI 리셋
+                txtCollarBattery.Text = "🔋 배터리: --%";
+                txtCollarRssi.Text = "📶 신호: --";
+                pbStress.Value = 0;
+                txtStressScore.Text = "--%";
+                txtStressStatus.Text = "상태: --";
+                txtAcState.Text = "대기 중";
+                txtAcState.Foreground = (Brush)new BrushConverter().ConvertFrom("#475569");
+                txtHeaterState.Text = "대기 중";
+                txtHeaterState.Foreground = (Brush)new BrushConverter().ConvertFrom("#475569");
+
                 SetLockState(false); // 모든 버튼 비활성화
                 return; // 궤적 차트 및 수신 루프 전면 차단
             }
@@ -504,6 +563,25 @@ namespace SmartDogSystem
                 txtDogStatus.Text = "미착용 (센서 떨어짐)";
                 txtDogStatus.Foreground = Brushes.White;
                 bdDogStatus.Background = _inactiveBrush;
+
+                // 미착용 상태여도 전원은 켜져 있으므로 배터리/신호 세기는 계속 표시 및 시뮬레이션
+                _rssi = _random.Next(-72, -58);
+                signalStrength = "좋음";
+                if (_rssi >= -60) signalStrength = "매우 좋음";
+                else if (_rssi < -70) signalStrength = "보통";
+                txtCollarRssi.Text = $"📶 신호: {signalStrength} ({_rssi} dBm)";
+
+                _batteryLevel = Math.Max(0.0, _batteryLevel - 0.01);
+                txtCollarBattery.Text = $"🔋 배터리: {_batteryLevel:F1}%";
+
+                // 스트레스 및 제어 정보 리셋
+                pbStress.Value = 0;
+                txtStressScore.Text = "--%";
+                txtStressStatus.Text = "상태: 미착용";
+                txtAcState.Text = "대기 중";
+                txtAcState.Foreground = (Brush)new BrushConverter().ConvertFrom("#475569");
+                txtHeaterState.Text = "대기 중";
+                txtHeaterState.Foreground = (Brush)new BrushConverter().ConvertFrom("#475569");
 
                 SetLockState(false); // 원격 제어 잠금
                 return; // 차트 반영 및 수신 루프(경고 등) 차단
@@ -645,6 +723,81 @@ namespace SmartDogSystem
             txtValHumid.Text = $"{status.Humidity:F1} %";
             txtValVibe.Text = $"{displayedVibe:F0} Hz";
             txtValPress.Text = $"{displayedPress:F0} Pa";
+
+            // 🔋 배터리 소모 및 📶 신호 세기 시뮬레이션
+            _rssi = _random.Next(-72, -58);
+            signalStrength = "좋음";
+            if (_rssi >= -60) signalStrength = "매우 좋음";
+            else if (_rssi < -70) signalStrength = "보통";
+            txtCollarRssi.Text = $"📶 신호: {signalStrength} ({_rssi} dBm)";
+
+            // 원격제어가 켜져있으면 배터리가 더 빨리 닳음
+            double discharge = 0.01;
+            if (status.AcActive || status.HeaterActive) discharge += 0.04;
+            if (status.FeederActive) discharge += 0.1;
+            _batteryLevel = Math.Max(0.0, _batteryLevel - discharge);
+            txtCollarBattery.Text = $"🔋 배터리: {_batteryLevel:F1}%";
+
+            // 🩺 스트레스 지수 연산 (진동, 압력, 온도 편차)
+            double stressScore = 12.0; // 기본 스트레스 지수
+            if (displayedVibe > 500)
+            {
+                stressScore += ((displayedVibe - 500) / _vibeMaxThreshold) * 40.0;
+            }
+            if (displayedPress > 200)
+            {
+                stressScore += ((displayedPress - 200) / _pressMaxThreshold) * 40.0;
+            }
+            if (displayedTemp > _tempHotThreshold)
+            {
+                stressScore += Math.Min(20.0, (displayedTemp - _tempHotThreshold) * 4.0);
+            }
+            else if (displayedTemp < _tempColdThreshold)
+            {
+                stressScore += Math.Min(20.0, (_tempColdThreshold - displayedTemp) * 4.0);
+            }
+            stressScore = Math.Min(100.0, Math.Max(0.0, stressScore));
+            pbStress.Value = stressScore;
+            txtStressScore.Text = $"{stressScore:F0}%";
+
+            if (stressScore < 30)
+            {
+                txtStressStatus.Text = "상태: 안정";
+                pbStress.Foreground = _normalBrush;
+            }
+            else if (stressScore < 60)
+            {
+                txtStressStatus.Text = "상태: 보통";
+                pbStress.Foreground = _hungryBrush;
+            }
+            else
+            {
+                txtStressStatus.Text = "상태: 불안";
+                pbStress.Foreground = _warningBrush;
+            }
+
+            // ⚙️ 원격 제어 실시간 작동 텍스트 갱신
+            txtAcState.Text = status.AcActive ? "가동 중 (냉방)" : "대기 중";
+            txtAcState.Foreground = status.AcActive ? (Brush)new BrushConverter().ConvertFrom("#6366F1") : (Brush)new BrushConverter().ConvertFrom("#475569");
+
+            txtHeaterState.Text = status.HeaterActive ? "가동 중 (온열)" : "대기 중";
+            txtHeaterState.Foreground = status.HeaterActive ? (Brush)new BrushConverter().ConvertFrom("#EF4444") : (Brush)new BrushConverter().ConvertFrom("#475569");
+
+            if (status.FeederActive)
+            {
+                _lastFeedingTime = DateTime.Now;
+            }
+            txtLastFeedingTime.Text = _lastFeedingTime.HasValue ? _lastFeedingTime.Value.ToString("HH:mm:ss") : "없음";
+
+            // 📊 피부 온도 평균 수치 누적 계산 및 갱신
+            _tempSum += displayedTemp;
+            _tempCount++;
+            txtSummaryAvgTemp.Text = $"{(_tempSum / _tempCount):F1} ℃";
+
+            // 🏷️ 실시간 임계값 가이드 라벨 갱신
+            txtGuideTemp.Text = $"정상: {_tempColdThreshold:F1}℃ ~ {_tempHotThreshold:F1}℃";
+            txtGuideVibe.Text = $"정상: {_vibeMaxThreshold:F0}Hz 이하";
+            txtGuidePress.Text = $"정상: {_pressMaxThreshold:F0}Pa 이하";
 
             // 반려견 상태 결정 및 다중 결합 오버라이드
             string displayedStatus = "";
@@ -822,35 +975,58 @@ namespace SmartDogSystem
             if (_currentDevice == null) return;
             long deviceId = _currentDevice.Id;
 
-            // ① DB에서 목줄 전원 상태를 읽어 전원 인디케이터 갱신 (WebSocket 유무와 무관)
+            // ① DB에서 목줄 전원 상태를 항상 읽어와 UI를 안전하게 동기화합니다.
+            // (기존의 DB 리셋 버그가 PATCH 방식으로 해결되었으므로, DB 값을 직접 신뢰하는 것이 가장 확실합니다.)
             bool dbPower = await SupabaseService.GetCollarPowerAsync(deviceId);
-
-            if (dbPower)
+            
+            Dispatcher.Invoke(() =>
             {
-                elCollarPowerState.Fill = _normalBrush;
-                dsCollarPowerGlow.Color = ((SolidColorBrush)_normalBrush).Color;
-                txtCollarPowerState.Text = "목줄 전원: ON";
-            }
-            else
-            {
-                elCollarPowerState.Fill = _warningBrush;
-                dsCollarPowerGlow.Color = ((SolidColorBrush)_warningBrush).Color;
-                txtCollarPowerState.Text = "목줄 전원: OFF";
-            }
+                if (dbPower)
+                {
+                    // 불필요한 UI 리액션 및 깜빡임 방지를 위해 상태가 달라졌을 때만 갱신
+                    if (txtCollarPowerState.Text != "목줄 전원: ON")
+                    {
+                        elCollarPowerState.Fill = _normalBrush;
+                        dsCollarPowerGlow.Color = ((SolidColorBrush)_normalBrush).Color;
+                        txtCollarPowerState.Text = "목줄 전원: ON";
+                    }
+                }
+                else
+                {
+                    if (txtCollarPowerState.Text != "목줄 전원: OFF")
+                    {
+                        elCollarPowerState.Fill = _warningBrush;
+                        dsCollarPowerGlow.Color = ((SolidColorBrush)_warningBrush).Color;
+                        txtCollarPowerState.Text = "목줄 전원: OFF";
 
-            // ② 전원이 OFF이면 시뮬레이션 트리거 확인 불필요
+                        // 전원이 꺼진 경우 UI 센서 값 및 반려견 상태 화면 초기화
+                        txtValTemp.Text = "--.- ℃";
+                        txtValHumid.Text = "--.- %";
+                        txtValVibe.Text = "--- Hz";
+                        txtValPress.Text = "--- Pa";
+
+                        txtDogStatus.Text = "미착용 (전원 OFF)";
+                        txtDogStatus.Foreground = Brushes.White;
+                        bdDogStatus.Background = _inactiveBrush;
+
+                        SetLockState(false);
+                    }
+                }
+            });
+
+            // ② 전원이 OFF 상태이면 시뮬레이션 트리거 확인 불필요
             if (!dbPower)
             {
                 return;
             }
 
-            // ③ WebSocket으로 받은 최신 상태도 없으면 트리거 확인 불필요
+            // ③ 웹소켓으로부터 첫 실시간 데이터가 들어오기 전이면 트리거 확인 대기
             if (_lastStatus == null)
             {
                 return;
             }
 
-            // 미착용 상태면 트리거 확인 불필요
+            // ④ 센서 미착용 상태면 트리거 확인 불필요
             if (_lastStatus.DogStatus == "미착용")
             {
                 return;
@@ -1007,23 +1183,110 @@ namespace SmartDogSystem
 
         private async void LoadUserEventLogs()
         {
-            if (_currentDevice == null)
+            if (_currentPet == null)
             {
-                dgUserEventLogs.ItemsSource = null;
+                _allLogs.Clear();
+                Dispatcher.Invoke(() =>
+                {
+                    dgUserEventLogs.ItemsSource = null;
+                });
                 return;
             }
 
             try
             {
-                var logs = await SupabaseService.GetEventLogsByDeviceAsync(_currentDevice.Id);
+                var logs = await SupabaseService.GetEventLogsByPetAsync(_currentPet.Id);
+                _allLogs = logs ?? new List<EventLogItem>();
+
+                // 오늘 하루 통계 집계 (사료 배급 횟수, 이상 징후 발생 횟수)
+                DateTime today = DateTime.Today;
+                int todayFeedCount = 0;
+                int todayAlertCount = 0;
+
+                foreach (var log in _allLogs)
+                {
+                    if (DateTime.TryParse(log.CreatedAt, out DateTime logTime))
+                    {
+                        if (logTime.ToLocalTime().Date == today)
+                        {
+                            string name = log.EventName ?? "";
+                            if (name.Contains("사료") || name.Contains("급식") || name.Contains("피더"))
+                            {
+                                todayFeedCount++;
+                            }
+                            else if (name.Contains("압박") || name.Contains("더움") || name.Contains("추움") || name.Contains("배고픔") || name.Contains("경고") || name.Contains("이상"))
+                            {
+                                todayAlertCount++;
+                            }
+                        }
+                    }
+                }
+
                 Dispatcher.Invoke(() =>
                 {
-                    dgUserEventLogs.ItemsSource = logs;
+                    // 오늘의 요약 카드 반영
+                    txtSummaryFeedCount.Text = $"{todayFeedCount}회";
+                    txtSummaryAlertCount.Text = $"{todayAlertCount}회";
+
+                    // 필터 적용하여 그리드 갱신
+                    ApplyLogFilter();
                 });
             }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"사용자 로그 로드 실패: {ex.Message}");
+            }
+        }
+
+        private void rbFilter_Checked(object sender, RoutedEventArgs e)
+        {
+            ApplyLogFilter();
+        }
+
+        private void ApplyLogFilter()
+        {
+            if (dgUserEventLogs == null || _allLogs == null) return;
+
+            if (rbFilterAll.IsChecked == true)
+            {
+                dgUserEventLogs.ItemsSource = _allLogs;
+            }
+            else if (rbFilterPressure.IsChecked == true)
+            {
+                var filtered = new List<EventLogItem>();
+                foreach (var log in _allLogs)
+                {
+                    if ((log.EventName ?? "").Contains("압박"))
+                    {
+                        filtered.Add(log);
+                    }
+                }
+                dgUserEventLogs.ItemsSource = filtered;
+            }
+            else if (rbFilterTemp.IsChecked == true)
+            {
+                var filtered = new List<EventLogItem>();
+                foreach (var log in _allLogs)
+                {
+                    string name = log.EventName ?? "";
+                    if (name.Contains("더움") || name.Contains("추움") || name.Contains("고온") || name.Contains("저온") || name.Contains("온도"))
+                    {
+                        filtered.Add(log);
+                    }
+                }
+                dgUserEventLogs.ItemsSource = filtered;
+            }
+            else if (rbFilterHungry.IsChecked == true)
+            {
+                var filtered = new List<EventLogItem>();
+                foreach (var log in _allLogs)
+                {
+                    if ((log.EventName ?? "").Contains("배고픔"))
+                    {
+                        filtered.Add(log);
+                    }
+                }
+                dgUserEventLogs.ItemsSource = filtered;
             }
         }
 

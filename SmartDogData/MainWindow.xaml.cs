@@ -120,6 +120,7 @@ namespace SmartDogData
         private bool _isSimulatingHot = false;
         private bool _isSimulatingCold = false;
         private bool _isSimulatingHungry = false;
+        private bool _isSimulatingPressure = false;
 
         private double _tempHotThreshold = 30.0;
         private double _tempColdThreshold = 18.0;
@@ -127,6 +128,7 @@ namespace SmartDogData
         private int _pressMaxThreshold = 2000;
 
         private long _selectedDeviceId = 1;
+        private long? _activePetId = null;
 
         public MainWindow()
         {
@@ -182,11 +184,12 @@ namespace SmartDogData
             }
         }
 
-        private void cbDeviceSelection_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+         private void cbDeviceSelection_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
         {
             if (cbDeviceSelection.SelectedItem is SimDevice selectedDev)
             {
                 _selectedDeviceId = selectedDev.Id;
+                _ = LoadActivePetForDeviceAsync(_selectedDeviceId);
 
                 if (_isWsConnected)
                 {
@@ -197,6 +200,45 @@ namespace SmartDogData
                     ConnectSupabaseWebSocket(_selectedDeviceId);
                 }
             }
+        }
+
+        private async Task LoadActivePetForDeviceAsync(long deviceId)
+        {
+            try
+            {
+                string requestUrl = $"{SupabaseUrl}/rest/v1/pet_devices?device_id=eq.{deviceId}&is_active=eq.true&select=pet_id";
+                using (var request = new HttpRequestMessage(HttpMethod.Get, requestUrl))
+                {
+                    request.Headers.Add("apikey", SupabaseKey);
+                    request.Headers.Add("Authorization", $"Bearer {SupabaseKey}");
+
+                    var response = await _httpClient.SendAsync(request);
+                    if (response.IsSuccessStatusCode)
+                    {
+                        string json = await response.Content.ReadAsStringAsync();
+                        using (var doc = JsonDocument.Parse(json))
+                        {
+                            var root = doc.RootElement;
+                            if (root.ValueKind == JsonValueKind.Array && root.GetArrayLength() > 0)
+                            {
+                                var first = root[0];
+                                if (first.TryGetProperty("pet_id", out var petIdProp) && petIdProp.ValueKind != JsonValueKind.Null)
+                                {
+                                    _activePetId = petIdProp.GetInt64();
+                                    Console.WriteLine($"[기기 연동 펫 조회 성공] Device={deviceId}, Pet={_activePetId}");
+                                    return;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"LoadActivePetForDeviceAsync Error: {ex.Message}");
+            }
+            _activePetId = null;
+            Console.WriteLine($"[기기 연동 펫 없음] Device={deviceId}");
         }
 
         private async Task ReconnectWsForDeviceAsync(long deviceId)
@@ -464,6 +506,25 @@ namespace SmartDogData
                         _wasPressed = false;
                         _detachedAfterPress = false;
                         await InsertEventLogAsync("이벤트해소", "압박", "정상", rawPressure, _state.Vibration, _state.Temperature);
+                    }
+
+                    if (_isSimulatingPressure)
+                    {
+                        rawPressure = _pressMaxThreshold + 200;
+                    }
+                    else if (_state.Lamp3 && _wasPressed)
+                    {
+                        if (!_isPlcConnected && _state.Pressure >= _pressMaxThreshold)
+                        {
+                            rawPressure = 500;
+                        }
+                        if (rawPressure < _pressMaxThreshold)
+                        {
+                            _state.Lamp3 = false;
+                            _wasPressed = false;
+                            _detachedAfterPress = false;
+                            _state.DogStatus = "정상";
+                        }
                     }
 
                     _state.Pressure = rawPressure;
@@ -929,21 +990,19 @@ namespace SmartDogData
             }
         }
 
-        /// <summary>collar_state 테이블 (id=선택된장비ID 행)에 전원 상태를 UPSERT합니다.</summary>
+        /// <summary>collar_state 테이블 (id=선택된장비ID 행)에 전원 상태를 PATCH합니다.</summary>
         private async Task SaveCollarPowerToDbAsync(bool powerOn)
         {
             try
             {
-                string requestUrl = $"{SupabaseUrl}/rest/v1/collar_state";
-                using (var request = new HttpRequestMessage(HttpMethod.Post, requestUrl))
+                string requestUrl = $"{SupabaseUrl}/rest/v1/collar_state?id=eq.{_selectedDeviceId}";
+                using (var request = new HttpRequestMessage(HttpMethod.Patch, requestUrl))
                 {
                     request.Headers.Add("apikey", SupabaseKey);
                     request.Headers.Add("Authorization", $"Bearer {SupabaseKey}");
-                    request.Headers.Add("Prefer", "resolution=merge-duplicates");
 
                     var payload = new
                     {
-                        id = _selectedDeviceId,
                         collar_power = powerOn,
                         updated_at = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ")
                     };
@@ -973,16 +1032,14 @@ namespace SmartDogData
         {
             try
             {
-                string requestUrl = $"{SupabaseUrl}/rest/v1/collar_state";
-                using (var request = new HttpRequestMessage(HttpMethod.Post, requestUrl))
+                string requestUrl = $"{SupabaseUrl}/rest/v1/collar_state?id=eq.{_selectedDeviceId}";
+                using (var request = new HttpRequestMessage(HttpMethod.Patch, requestUrl))
                 {
                     request.Headers.Add("apikey", SupabaseKey);
                     request.Headers.Add("Authorization", $"Bearer {SupabaseKey}");
-                    request.Headers.Add("Prefer", "resolution=merge-duplicates");
 
                     var payload = new
                     {
-                        id = _selectedDeviceId,
                         wearing_status = isWearing,
                         updated_at = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ")
                     };
@@ -1022,6 +1079,7 @@ namespace SmartDogData
                     var payload = new
                     {
                         device_id = _selectedDeviceId,
+                        pet_id = _activePetId,
                         event_name = eventName,
                         status_from = fromState,
                         status_to = toState,
@@ -1084,9 +1142,70 @@ namespace SmartDogData
             }
         }
 
-        private void btnExport_Click(object sender, RoutedEventArgs e)
+        private async void btnExport_Click(object sender, RoutedEventArgs e)
         {
-            MessageBox.Show("실시간 CSV 로깅이 비활성화되었습니다. 모든 중요 데이터는 Supabase DB로 기록됩니다.", "알림", MessageBoxButton.OK, MessageBoxImage.Information);
+            btnExport.IsEnabled = false;
+            try
+            {
+                string requestUrl = $"{SupabaseUrl}/rest/v1/pets?select=*&order=id.asc";
+                using (var request = new HttpRequestMessage(HttpMethod.Get, requestUrl))
+                {
+                    request.Headers.Add("apikey", SupabaseKey);
+                    request.Headers.Add("Authorization", $"Bearer {SupabaseKey}");
+
+                    var response = await _httpClient.SendAsync(request);
+                    if (response.IsSuccessStatusCode)
+                    {
+                        string json = await response.Content.ReadAsStringAsync();
+                        using (var doc = JsonDocument.Parse(json))
+                        {
+                            var root = doc.RootElement;
+                            if (root.ValueKind == JsonValueKind.Array)
+                            {
+                                var sb = new StringBuilder();
+                                sb.AppendLine("ID,OwnerID,Name,Species,CreatedAt");
+                                foreach (var pet in root.EnumerateArray())
+                                {
+                                    long id = pet.GetProperty("id").GetInt64();
+                                    string ownerId = pet.GetProperty("owner_id").GetString() ?? "";
+                                    string name = pet.GetProperty("name").GetString() ?? "";
+                                    string species = pet.GetProperty("species").GetString() ?? "";
+                                    string createdAt = pet.GetProperty("created_at").GetString() ?? "";
+
+                                    name = name.Replace(",", " ");
+                                    species = species.Replace(",", " ");
+
+                                    sb.AppendLine($"{id},{ownerId},{name},{species},{createdAt}");
+                                }
+
+                                var saveFileDialog = new Microsoft.Win32.SaveFileDialog
+                                {
+                                    Filter = "CSV files (*.csv)|*.csv|All files (*.*)|*.*",
+                                    FileName = $"smartpet_dogs_{DateTime.Now:yyyyMMdd_HHmmss}.csv"
+                                };
+
+                                if (saveFileDialog.ShowDialog() == true)
+                                {
+                                    File.WriteAllText(saveFileDialog.FileName, sb.ToString(), Encoding.UTF8);
+                                    MessageBox.Show("전체 반려견 데이터를 CSV 파일로 내보냈습니다.", "내보내기 완료", MessageBoxButton.OK, MessageBoxImage.Information);
+                                }
+                            }
+                        }
+                    }
+                    else
+                    {
+                        MessageBox.Show($"데이터 조회 실패: {response.StatusCode}", "오류", MessageBoxButton.OK, MessageBoxImage.Error);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"내보내기 중 오류가 발생했습니다: {ex.Message}", "오류", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally
+            {
+                btnExport.IsEnabled = true;
+            }
         }
 
         protected override void OnClosed(EventArgs e)
@@ -1144,11 +1263,12 @@ namespace SmartDogData
             await UpdateSimulationTriggerAsync("force_hungry_event", true);
         }
 
+
         private async Task ApplySimulationTriggersToLampsAsync()
         {
             try
             {
-                string requestUrl = $"{SupabaseUrl}/rest/v1/simulation_triggers?id=eq.{_selectedDeviceId}&select=force_hot_event,force_cold_event,force_hungry_event";
+                string requestUrl = $"{SupabaseUrl}/rest/v1/simulation_triggers?id=eq.{_selectedDeviceId}&select=force_hot_event,force_cold_event,force_hungry_event,force_pressure_event";
                 using (var request = new HttpRequestMessage(HttpMethod.Get, requestUrl))
                 {
                     request.Headers.Add("apikey", SupabaseKey);
@@ -1164,16 +1284,31 @@ namespace SmartDogData
                             if (root.GetArrayLength() > 0)
                             {
                                 var item = root[0];
-                                bool hot = item.GetProperty("force_hot_event").GetBoolean();
-                                bool cold = item.GetProperty("force_cold_event").GetBoolean();
-                                bool hungry = item.GetProperty("force_hungry_event").GetBoolean();
+                                
+                                bool hot = false;
+                                if (item.TryGetProperty("force_hot_event", out var hotProp))
+                                    hot = hotProp.GetBoolean();
+                                    
+                                bool cold = false;
+                                if (item.TryGetProperty("force_cold_event", out var coldProp))
+                                    cold = coldProp.GetBoolean();
+                                    
+                                bool hungry = false;
+                                if (item.TryGetProperty("force_hungry_event", out var hungryProp))
+                                    hungry = hungryProp.GetBoolean();
+                                    
+                                bool pressure = false;
+                                if (item.TryGetProperty("force_pressure_event", out var pressureProp))
+                                    pressure = pressureProp.GetBoolean();
 
                                 _isSimulatingHot = hot;
                                 _isSimulatingCold = cold;
                                 _isSimulatingHungry = hungry;
+                                _isSimulatingPressure = pressure;
 
                                 if (hot || cold) _state.Lamp1 = true;
                                 if (hungry) _state.Lamp2 = true;
+                                if (pressure) _state.Lamp3 = true;
                             }
                         }
                     }

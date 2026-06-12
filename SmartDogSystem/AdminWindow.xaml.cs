@@ -48,7 +48,7 @@ namespace SmartDogSystem
                     cbDeviceSelection.SelectedIndex = 0;
                 }
 
-                // 이벤트 로그용 기기 필터 콤보박스 아이템 소스 설정
+                // 이벤트 로그용 장비 필터 콤보박스 아이템 소스 설정
                 if (devices != null)
                 {
                     var filterList = new List<Device>();
