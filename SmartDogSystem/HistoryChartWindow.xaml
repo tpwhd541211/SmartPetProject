@@ -91,12 +91,13 @@
         <Border Grid.Row="1" Background="White" CornerRadius="18" Padding="3"
                 Margin="0,0,0,15" HorizontalAlignment="Left" BorderBrush="#E2E8F0" BorderThickness="1">
             <StackPanel Orientation="Horizontal">
-                <RadioButton x:Name="rbDaily" Content="일간 추이 (24H)" IsChecked="True"
+                <RadioButton x:Name="rbDaily" Content="일간 추이 (시간별)" IsChecked="True"
                              Checked="Filter_Checked" Style="{StaticResource FilterToggleButton}" Margin="0,0,2,0"/>
-                <RadioButton x:Name="rbWeekly" Content="주간 추이 (7일)"
+                <RadioButton x:Name="rbWeekly" Content="주간 추이 (요일별)"
                              Checked="Filter_Checked" Style="{StaticResource FilterToggleButton}" Margin="0,0,2,0"/>
-                <RadioButton x:Name="rbMonthly" Content="월간 추이 (30일)"
+                <RadioButton x:Name="rbMonthly" Content="월간 추이 (월별)"
                              Checked="Filter_Checked" Style="{StaticResource FilterToggleButton}"/>
+
             </StackPanel>
         </Border>
 

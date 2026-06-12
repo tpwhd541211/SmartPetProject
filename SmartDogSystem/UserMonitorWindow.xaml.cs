@@ -8,6 +8,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
 using LiveChartsCore;
@@ -187,6 +188,35 @@ namespace SmartDogSystem
                 _webSocket = null;
                 _isWsConnected = false;
 
+                // 개별 펫 상태 정보 및 차트 데이터 완벽 초기화
+                _forceHotActive = false;
+                _forceColdActive = false;
+                _forceHungryActive = false;
+                _hotResolvedTime = DateTime.MinValue;
+                _coldResolvedTime = DateTime.MinValue;
+                _hungryResolvedTime = DateTime.MinValue;
+                _tempOffset = 0.0;
+                _vibeOffset = 0.0;
+                _pressureSeqState = 0;
+                _pressurePopupShown = false;
+                _lastStatus = null;
+                _isAcOn = false;
+                _isHeaterOn = false;
+                _isFeederOn = false;
+
+                Dispatcher.Invoke(() =>
+                {
+                    btnAc.ClearValue(System.Windows.Controls.Control.BackgroundProperty);
+                    btnAc.ClearValue(System.Windows.Controls.Control.ForegroundProperty);
+                    btnHeater.ClearValue(System.Windows.Controls.Control.BackgroundProperty);
+                    btnHeater.ClearValue(System.Windows.Controls.Control.ForegroundProperty);
+                    btnFeeder.ClearValue(System.Windows.Controls.Control.BackgroundProperty);
+                    btnFeeder.ClearValue(System.Windows.Controls.Control.ForegroundProperty);
+
+                    VibrationValues.Clear();
+                    PressureValues.Clear();
+                });
+
                 elWsState.Fill = _warningBrush;
                 txtWsState.Text = "장비 연동 조회 중...";
 
@@ -225,10 +255,11 @@ namespace SmartDogSystem
             }
         }
 
-        /// <summary>앱 시작 시 DB에서 마지막 저장된 전원 상태를 읽어 전원 인디케이터를 초기화합니다.</summary>
+        /// <summary>앱 시작 시 DB에서 마지막 저장된 전원 및 착용 상태를 읽어 초기화합니다.</summary>
         private async Task InitCollarPowerFromDbAsync(long deviceId)
         {
             bool powerOn = await SupabaseService.GetCollarPowerAsync(deviceId);
+            bool isWearing = await SupabaseService.GetCollarWearingStatusAsync(deviceId);
             Dispatcher.Invoke(() =>
             {
                 if (powerOn)
@@ -236,12 +267,26 @@ namespace SmartDogSystem
                     elCollarPowerState.Fill = _normalBrush;
                     dsCollarPowerGlow.Color = ((SolidColorBrush)_normalBrush).Color;
                     txtCollarPowerState.Text = "목줄 전원: ON";
+                    
+                    if (isWearing)
+                    {
+                        txtDogStatus.Text = "정상";
+                        bdDogStatus.Background = _normalBrush;
+                    }
+                    else
+                    {
+                        txtDogStatus.Text = "미착용 (센서 떨어짐)";
+                        bdDogStatus.Background = _inactiveBrush;
+                    }
                 }
                 else
                 {
                     elCollarPowerState.Fill = _warningBrush;
                     dsCollarPowerGlow.Color = ((SolidColorBrush)_warningBrush).Color;
                     txtCollarPowerState.Text = "목줄 전원: OFF";
+                    
+                    txtDogStatus.Text = "미착용 (전원 OFF)";
+                    bdDogStatus.Background = _inactiveBrush;
                 }
             });
         }
@@ -252,22 +297,24 @@ namespace SmartDogSystem
             _isConnectingWs = true;
 
             string wsUrl = SupabaseService.SupabaseUrl.Replace("https://", "wss://") + "/realtime/v1/websocket?apikey=" + SupabaseService.SupabaseKey;
-            _webSocket = new ClientWebSocket();
-            _wsCts = new CancellationTokenSource();
+            var ws = new ClientWebSocket();
+            var cts = new CancellationTokenSource();
+            _webSocket = ws;
+            _wsCts = cts;
 
             try
             {
-                await _webSocket.ConnectAsync(new Uri(wsUrl), _wsCts.Token);
+                await ws.ConnectAsync(new Uri(wsUrl), cts.Token);
                 _isWsConnected = true;
 
                 elWsState.Fill = _normalBrush;
                 txtWsState.Text = $"수집기 연결: 기기 {deviceId} 온라인";
 
-                await SendWsMessageAsync("phoenix", "phx_join", new { });
-                await SendWsMessageAsync($"realtime:device-{deviceId}", "phx_join", new { config = new { broadcast = new { self = true } } });
+                await SendWsMessageAsync(ws, cts.Token, "phoenix", "phx_join", new { });
+                await SendWsMessageAsync(ws, cts.Token, $"realtime:device-{deviceId}", "phx_join", new { config = new { broadcast = new { self = true } } });
 
-                _ = StartWsHeartbeatLoopAsync();
-                _ = ListenWsMessagesLoopAsync(deviceId);
+                _ = StartWsHeartbeatLoopAsync(ws, cts);
+                _ = ListenWsMessagesLoopAsync(deviceId, ws, cts);
             }
             catch (Exception ex)
             {
@@ -280,6 +327,23 @@ namespace SmartDogSystem
             {
                 _isConnectingWs = false;
             }
+        }
+
+        private async Task SendWsMessageAsync(ClientWebSocket ws, CancellationToken token, string topic, string eventName, object payload)
+        {
+            if (ws == null || ws.State != WebSocketState.Open) return;
+
+            var msg = new
+            {
+                topic = topic,
+                @event = eventName,
+                payload = payload,
+                @ref = _wsRef++.ToString()
+            };
+
+            string json = JsonSerializer.Serialize(msg);
+            byte[] bytes = Encoding.UTF8.GetBytes(json);
+            await ws.SendAsync(new ArraySegment<byte>(bytes), WebSocketMessageType.Text, true, token);
         }
 
         private async Task SendWsMessageAsync(string topic, string eventName, object payload)
@@ -299,31 +363,42 @@ namespace SmartDogSystem
             await _webSocket.SendAsync(new ArraySegment<byte>(bytes), WebSocketMessageType.Text, true, _wsCts!.Token);
         }
 
-        private async Task StartWsHeartbeatLoopAsync()
+        private async Task StartWsHeartbeatLoopAsync(ClientWebSocket ws, CancellationTokenSource cts)
         {
-            while (_isWsConnected && _webSocket != null && _webSocket.State == WebSocketState.Open)
+            while (!cts.IsCancellationRequested && ws.State == WebSocketState.Open)
             {
                 try
                 {
-                    await SendWsMessageAsync("phoenix", "heartbeat", new { });
+                    await SendWsMessageAsync(ws, cts.Token, "phoenix", "heartbeat", new { });
                 }
                 catch { }
-                await Task.Delay(30000);
+                try
+                {
+                    await Task.Delay(30000, cts.Token);
+                }
+                catch (TaskCanceledException)
+                {
+                    break;
+                }
             }
         }
 
-        private async Task ListenWsMessagesLoopAsync(long deviceId)
+        private async Task ListenWsMessagesLoopAsync(long deviceId, ClientWebSocket ws, CancellationTokenSource cts)
         {
             var buffer = new byte[8192];
-            while (_isWsConnected && _webSocket != null && _webSocket.State == WebSocketState.Open)
+            while (!cts.IsCancellationRequested && ws.State == WebSocketState.Open)
             {
                 try
                 {
-                    var result = await _webSocket.ReceiveAsync(new ArraySegment<byte>(buffer), _wsCts!.Token);
+                    var result = await ws.ReceiveAsync(new ArraySegment<byte>(buffer), cts.Token);
                     if (result.MessageType == WebSocketMessageType.Text)
                     {
                         string json = Encoding.UTF8.GetString(buffer, 0, result.Count);
                         ParseRealtimeMessage(json);
+                    }
+                    else if (result.MessageType == WebSocketMessageType.Close)
+                    {
+                        break;
                     }
                 }
                 catch (Exception ex)
@@ -333,19 +408,27 @@ namespace SmartDogSystem
                 }
             }
 
-            if (_wsCts != null && _wsCts.IsCancellationRequested)
+            if (cts.IsCancellationRequested)
             {
                 return; // 재접속 없이 스레드 정상 종료
             }
 
-            _isWsConnected = false;
-            Dispatcher.Invoke(() =>
+            // 통신 에러 등으로 끊겼는데, 사용자가 여전히 이 기기를 보고 있는 경우에만 재접속 시도
+            if (_currentDevice != null && _currentDevice.Id == deviceId)
             {
-                elWsState.Fill = _warningBrush;
-                txtWsState.Text = "수집기 연결: 오프라인 (재시도 중)";
-            });
-            await Task.Delay(5000);
-            ConnectSupabaseWebSocket(deviceId);
+                _isWsConnected = false;
+                Dispatcher.Invoke(() =>
+                {
+                    elWsState.Fill = _warningBrush;
+                    txtWsState.Text = "수집기 연결: 오프라인 (재시도 중)";
+                });
+                await Task.Delay(5000);
+
+                if (_currentDevice != null && _currentDevice.Id == deviceId && !cts.IsCancellationRequested)
+                {
+                    ConnectSupabaseWebSocket(deviceId);
+                }
+            }
         }
 
         private void ParseRealtimeMessage(string json)
@@ -578,49 +661,58 @@ namespace SmartDogSystem
             txtValVibe.Text = $"{displayedVibe:F0} Hz";
             txtValPress.Text = $"{displayedPress:F0} Pa";
 
-            // 반려견 상태 결정 오버라이드
-            string displayedStatus = status.DogStatus;
+            // 반려견 상태 결정 및 다중 결합 오버라이드
+            string displayedStatus = "";
             
-            // 데이터 수집기의 동기화 지연으로 "미착용"이 오더라도 실제 센서가 부착되어 있으면 "정상"으로 간주
-            if (isAttached && displayedStatus == "미착용")
+            if (!status.Lamp0)
             {
-                displayedStatus = "정상";
+                displayedStatus = "미착용 (전원 OFF)";
             }
+            else if (!isAttached)
+            {
+                displayedStatus = "미착용 (센서 떨어짐)";
+            }
+            else
+            {
+                var activeStatuses = new List<string>();
+                bool isPressure = _pressurePopupShown || status.DogStatus == "압박";
+                bool isHot = (_forceHotActive && displayedTemp > 30.0) || status.DogStatus == "더움";
+                bool isCold = (_forceColdActive && displayedTemp < 18.0) || status.DogStatus == "추움";
+                bool isHungry = (_forceHungryActive && displayedVibe >= 4000.0) || status.DogStatus == "배고픔";
 
-            if (_pressurePopupShown)
-            {
-                displayedStatus = "압박";
-            }
-            else if (_forceHotActive && displayedTemp > 30.0)
-            {
-                displayedStatus = "더움";
-            }
-            else if (_forceColdActive && displayedTemp < 18.0)
-            {
-                displayedStatus = "추움";
-            }
-            else if (_forceHungryActive && displayedVibe >= 4000.0)
-            {
-                displayedStatus = "배고픔";
+                if (isPressure) activeStatuses.Add("압박");
+                if (isHot) activeStatuses.Add("더움");
+                if (isCold) activeStatuses.Add("추움");
+                if (isHungry) activeStatuses.Add("배고픔");
+
+                if (activeStatuses.Any())
+                {
+                    displayedStatus = string.Join(", ", activeStatuses);
+                }
+                else
+                {
+                    displayedStatus = "정상";
+                }
             }
 
             txtDogStatus.Text = displayedStatus;
-            switch (displayedStatus)
+
+            // 위험도별 배경색 매핑 (압박 > 더움/추움/배고픔 > 정상 > 미착용 순)
+            if (displayedStatus.Contains("미착용"))
             {
-                case "정상":
-                    bdDogStatus.Background = _normalBrush;
-                    break;
-                case "미착용":
-                    bdDogStatus.Background = _inactiveBrush;
-                    break;
-                case "배고픔":
-                case "더움":
-                case "추움":
-                    bdDogStatus.Background = _hungryBrush;
-                    break;
-                case "압박":
-                    bdDogStatus.Background = _warningBrush;
-                    break;
+                bdDogStatus.Background = _inactiveBrush;
+            }
+            else if (displayedStatus.Contains("압박"))
+            {
+                bdDogStatus.Background = _warningBrush;
+            }
+            else if (displayedStatus.Contains("더움") || displayedStatus.Contains("추움") || displayedStatus.Contains("배고픔"))
+            {
+                bdDogStatus.Background = _hungryBrush;
+            }
+            else
+            {
+                bdDogStatus.Background = _normalBrush;
             }
             txtDogStatus.Foreground = Brushes.White;
 
@@ -868,6 +960,85 @@ namespace SmartDogSystem
             if (addPetWindow.ShowDialog() == true)
             {
                 _ = LoadPetsAndInitializeAsync();
+            }
+        }
+
+        private async void btnDeletePet_Click(object sender, RoutedEventArgs e)
+        {
+            if (_currentPet == null)
+            {
+                MessageBox.Show("삭제할 반려동물을 선택해 주세요.", "알림", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            var result = MessageBox.Show($"정말로 '{_currentPet.Name}' 반려동물 정보를 완전히 삭제하시겠습니까?\n(연동되어 있던 목줄 기기도 자동으로 등록 해제 처리됩니다.)", "반려동물 삭제 경고", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+            if (result == MessageBoxResult.Yes)
+            {
+                btnDeletePet.IsEnabled = false;
+                bool success = await SupabaseService.DeletePetAsync(_currentPet.Id);
+                if (success)
+                {
+                    MessageBox.Show("반려동물 정보가 성공적으로 삭제되었습니다.", "삭제 완료", MessageBoxButton.OK, MessageBoxImage.Information);
+                    await LoadPetsAndInitializeAsync();
+                }
+                else
+                {
+                    MessageBox.Show("반려동물 삭제 처리 중 오류가 발생했습니다.", "오류", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+                btnDeletePet.IsEnabled = true;
+            }
+        }
+
+        private void btnManageDevice_Click(object sender, RoutedEventArgs e)
+        {
+            if (_currentPet == null)
+            {
+                MessageBox.Show("장비를 관리할 반려동물을 먼저 선택해 주세요.", "알림", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            ManageDeviceWindow manageWindow = new ManageDeviceWindow(_currentPet);
+            manageWindow.Owner = this;
+            if (manageWindow.ShowDialog() == true)
+            {
+                // 장비 연동이 변경되었을 수 있으므로 펫 선택 변경 처리를 수동으로 트리거
+                cbPetSelection_SelectionChanged(cbPetSelection, null!);
+            }
+        }
+
+        private void tcMain_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            // TabControl 자체의 변경인 경우에만 처리 (내부 ComboBox 등의 SelectionChanged 버블링 차단)
+            if (e.Source is TabControl tc && tc.SelectedIndex == 1)
+            {
+                LoadUserEventLogs();
+            }
+        }
+
+        private void btnRefreshUserLogs_Click(object sender, RoutedEventArgs e)
+        {
+            LoadUserEventLogs();
+        }
+
+        private async void LoadUserEventLogs()
+        {
+            if (_currentPet == null)
+            {
+                dgUserEventLogs.ItemsSource = null;
+                return;
+            }
+
+            try
+            {
+                var logs = await SupabaseService.GetEventLogsByPetAsync(_currentPet.Id);
+                Dispatcher.Invoke(() =>
+                {
+                    dgUserEventLogs.ItemsSource = logs;
+                });
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"사용자 로그 로드 실패: {ex.Message}");
             }
         }
 

@@ -135,6 +135,9 @@ namespace SmartDogSystem
 
         public int PetCount => Pets?.Count ?? 0;
         public string PetsSummary => Pets != null && Pets.Any() ? string.Join(", ", Pets.Select(p => p.Name)) : "없음";
+
+        [JsonIgnore]
+        public string RepresentativePetName => Pets != null && Pets.Any() ? Pets[0].Name : "없음";
     }
 
     public class Pet
@@ -225,6 +228,15 @@ namespace SmartDogSystem
 
         [JsonPropertyName("device_id")]
         public long DeviceId { get; set; }
+
+        [JsonPropertyName("pet_id")]
+        public long? PetId { get; set; }
+
+        [JsonPropertyName("pets")]
+        public Pet? Pet { get; set; }
+
+        public string PetName => Pet?.Name ?? "미지정";
+
 
         public string CreatedAtLocal
         {
@@ -492,7 +504,7 @@ namespace SmartDogSystem
         {
             try
             {
-                string requestUrl = $"{SupabaseUrl}/rest/v1/event_logs?order=created_at.desc&limit={limit}";
+                string requestUrl = $"{SupabaseUrl}/rest/v1/event_logs?select=*,pets(*)&order=created_at.desc&limit={limit}";
                 using (var request = new HttpRequestMessage(HttpMethod.Get, requestUrl))
                 {
                     request.Headers.Add("apikey", SupabaseKey);
@@ -673,6 +685,42 @@ namespace SmartDogSystem
             catch (Exception ex)
             {
                 Console.WriteLine($"GetCollarPowerAsync Error: {ex.Message}");
+            }
+            return false;
+        }
+
+        // --- Collar State: 착용 상태 읽기 ---
+        public static async Task<bool> GetCollarWearingStatusAsync(long deviceId)
+        {
+            try
+            {
+                string requestUrl = $"{SupabaseUrl}/rest/v1/collar_state?id=eq.{deviceId}&select=wearing_status";
+                using (var request = new HttpRequestMessage(HttpMethod.Get, requestUrl))
+                {
+                    request.Headers.Add("apikey", SupabaseKey);
+                    request.Headers.Add("Authorization", $"Bearer {SupabaseKey}");
+
+                    var response = await _httpClient.SendAsync(request);
+                    if (response.IsSuccessStatusCode)
+                    {
+                        string json = await response.Content.ReadAsStringAsync();
+                        using (var doc = JsonDocument.Parse(json))
+                        {
+                            var root = doc.RootElement;
+                            if (root.ValueKind == JsonValueKind.Array && root.GetArrayLength() > 0)
+                            {
+                                if (root[0].TryGetProperty("wearing_status", out var wearProp) && wearProp.ValueKind != JsonValueKind.Null)
+                                {
+                                    return wearProp.GetBoolean();
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"GetCollarWearingStatusAsync Error: {ex.Message}");
             }
             return false;
         }
@@ -1044,6 +1092,211 @@ namespace SmartDogSystem
             catch (Exception ex)
             {
                 Console.WriteLine($"DeleteUserProfileAsync Error: {ex.Message}");
+            }
+            return false;
+        }
+
+        // --- 펫 삭제 API ---
+        public static async Task<bool> DeletePetAsync(long petId)
+        {
+            try
+            {
+                // 1. 해당 펫이 가지고 있던 액티브 디바이스 확인 및 연동 끊기
+                var activeDevice = await GetActiveDeviceForPetAsync(petId);
+                if (activeDevice != null)
+                {
+                    await UnbindDeviceFromPetAsync(petId, activeDevice.Id);
+                }
+
+                // 2. 펫 데이터 삭제
+                string requestUrl = $"{SupabaseUrl}/rest/v1/pets?id=eq.{petId}";
+                using (var request = new HttpRequestMessage(HttpMethod.Delete, requestUrl))
+                {
+                    request.Headers.Add("apikey", SupabaseKey);
+                    request.Headers.Add("Authorization", $"Bearer {SupabaseKey}");
+
+                    var response = await _httpClient.SendAsync(request);
+                    return response.IsSuccessStatusCode;
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"DeletePetAsync Error: {ex.Message}");
+            }
+            return false;
+        }
+
+        // --- 기기 연동 해제 API ---
+        public static async Task<bool> UnbindDeviceFromPetAsync(long petId, long deviceId)
+        {
+            try
+            {
+                // 1. pet_devices에서 is_active = false 로 업데이트
+                string patchUrl = $"{SupabaseUrl}/rest/v1/pet_devices?pet_id=eq.{petId}&device_id=eq.{deviceId}";
+                using (var request = new HttpRequestMessage(HttpMethod.Patch, patchUrl))
+                {
+                    request.Headers.Add("apikey", SupabaseKey);
+                    request.Headers.Add("Authorization", $"Bearer {SupabaseKey}");
+                    var payload = new { is_active = false };
+                    request.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
+                    await _httpClient.SendAsync(request);
+                }
+
+                // 2. devices 테이블에서 해당 기기의 status를 '미등록'으로 업데이트
+                string devicePatchUrl = $"{SupabaseUrl}/rest/v1/devices?id=eq.{deviceId}";
+                using (var request = new HttpRequestMessage(HttpMethod.Patch, devicePatchUrl))
+                {
+                    request.Headers.Add("apikey", SupabaseKey);
+                    request.Headers.Add("Authorization", $"Bearer {SupabaseKey}");
+                    var payload = new { status = "미등록" };
+                    request.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
+                    var response = await _httpClient.SendAsync(request);
+                    return response.IsSuccessStatusCode;
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"UnbindDeviceFromPetAsync Error: {ex.Message}");
+            }
+            return false;
+        }
+
+        // --- 특정 디바이스 이벤트 로그 조회 API ---
+        public static async Task<List<EventLogItem>?> GetEventLogsByDeviceAsync(long deviceId, int limit = 50)
+        {
+            try
+            {
+                string requestUrl = $"{SupabaseUrl}/rest/v1/event_logs?device_id=eq.{deviceId}&select=*,pets(*)&order=created_at.desc&limit={limit}";
+                using (var request = new HttpRequestMessage(HttpMethod.Get, requestUrl))
+                {
+                    request.Headers.Add("apikey", SupabaseKey);
+                    request.Headers.Add("Authorization", $"Bearer {SupabaseKey}");
+
+                    var response = await _httpClient.SendAsync(request);
+                    if (response.IsSuccessStatusCode)
+                    {
+                        string json = await response.Content.ReadAsStringAsync();
+                        return JsonSerializer.Deserialize<List<EventLogItem>>(json);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"GetEventLogsByDeviceAsync Error: {ex.Message}");
+            }
+            return null;
+        }
+
+        // --- 특정 반려견 이벤트 로그 조회 API ---
+        public static async Task<List<EventLogItem>?> GetEventLogsByPetAsync(long petId, int limit = 50)
+        {
+            try
+            {
+                string requestUrl = $"{SupabaseUrl}/rest/v1/event_logs?pet_id=eq.{petId}&select=*,pets(*)&order=created_at.desc&limit={limit}";
+                using (var request = new HttpRequestMessage(HttpMethod.Get, requestUrl))
+                {
+                    request.Headers.Add("apikey", SupabaseKey);
+                    request.Headers.Add("Authorization", $"Bearer {SupabaseKey}");
+
+                    var response = await _httpClient.SendAsync(request);
+                    if (response.IsSuccessStatusCode)
+                    {
+                        string json = await response.Content.ReadAsStringAsync();
+                        return JsonSerializer.Deserialize<List<EventLogItem>>(json);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"GetEventLogsByPetAsync Error: {ex.Message}");
+            }
+            return null;
+        }
+
+        // --- 전체 반려견 목록 가져오기 API ---
+        public static async Task<List<Pet>?> GetAllPetsAsync()
+        {
+            try
+            {
+                string requestUrl = $"{SupabaseUrl}/rest/v1/pets?select=*&order=name.asc";
+                using (var request = new HttpRequestMessage(HttpMethod.Get, requestUrl))
+                {
+                    request.Headers.Add("apikey", SupabaseKey);
+                    request.Headers.Add("Authorization", $"Bearer {SupabaseKey}");
+
+                    var response = await _httpClient.SendAsync(request);
+                    if (response.IsSuccessStatusCode)
+                    {
+                        string json = await response.Content.ReadAsStringAsync();
+                        return JsonSerializer.Deserialize<List<Pet>>(json);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"GetAllPetsAsync Error: {ex.Message}");
+            }
+            return null;
+        }
+
+
+        // --- 디바이스 삭제 API ---
+        public static async Task<bool> DeleteDeviceAsync(long deviceId)
+        {
+            try
+            {
+                // 1. pet_devices 매핑 끊기
+                string patchUrl = $"{SupabaseUrl}/rest/v1/pet_devices?device_id=eq.{deviceId}";
+                using (var request = new HttpRequestMessage(HttpMethod.Patch, patchUrl))
+                {
+                    request.Headers.Add("apikey", SupabaseKey);
+                    request.Headers.Add("Authorization", $"Bearer {SupabaseKey}");
+                    var payload = new { is_active = false };
+                    request.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
+                    await _httpClient.SendAsync(request);
+                }
+
+                // 2. collar_state 삭제
+                string collarUrl = $"{SupabaseUrl}/rest/v1/collar_state?id=eq.{deviceId}";
+                using (var request = new HttpRequestMessage(HttpMethod.Delete, collarUrl))
+                {
+                    request.Headers.Add("apikey", SupabaseKey);
+                    request.Headers.Add("Authorization", $"Bearer {SupabaseKey}");
+                    await _httpClient.SendAsync(request);
+                }
+
+                // 3. admin_settings 삭제
+                string settingsUrl = $"{SupabaseUrl}/rest/v1/admin_settings?id=eq.{deviceId}";
+                using (var request = new HttpRequestMessage(HttpMethod.Delete, settingsUrl))
+                {
+                    request.Headers.Add("apikey", SupabaseKey);
+                    request.Headers.Add("Authorization", $"Bearer {SupabaseKey}");
+                    await _httpClient.SendAsync(request);
+                }
+
+                // 4. simulation_triggers 삭제
+                string triggersUrl = $"{SupabaseUrl}/rest/v1/simulation_triggers?id=eq.{deviceId}";
+                using (var request = new HttpRequestMessage(HttpMethod.Delete, triggersUrl))
+                {
+                    request.Headers.Add("apikey", SupabaseKey);
+                    request.Headers.Add("Authorization", $"Bearer {SupabaseKey}");
+                    await _httpClient.SendAsync(request);
+                }
+
+                // 5. devices 테이블에서 삭제
+                string requestUrl = $"{SupabaseUrl}/rest/v1/devices?id=eq.{deviceId}";
+                using (var request = new HttpRequestMessage(HttpMethod.Delete, requestUrl))
+                {
+                    request.Headers.Add("apikey", SupabaseKey);
+                    request.Headers.Add("Authorization", $"Bearer {SupabaseKey}");
+
+                    var response = await _httpClient.SendAsync(request);
+                    return response.IsSuccessStatusCode;
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"DeleteDeviceAsync Error: {ex.Message}");
             }
             return false;
         }

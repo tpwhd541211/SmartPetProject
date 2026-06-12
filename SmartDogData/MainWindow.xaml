@@ -322,22 +322,39 @@
                         <Ellipse Width="8" Height="8" Fill="#10B981" Margin="0,0,8,0"/>
                         <TextBlock x:Name="txtSupabaseStatus" Text="Supabase: Connected" Foreground="#10B981" FontSize="13" FontWeight="Bold"/>
                     </StackPanel>
-                    
-                    <Button x:Name="btnExport" Click="btnExport_Click" Content="EXPORT DATA LOG (.CSV)" Width="200" Height="40" HorizontalAlignment="Right"
-                            Background="Transparent" Foreground="#6366F1" BorderBrush="#6366F1" BorderThickness="1.5" FontWeight="Bold">
-                        <Button.Template>
-                            <ControlTemplate TargetType="Button">
-                                <Border x:Name="border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6">
-                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                                <ControlTemplate.Triggers>
-                                    <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter TargetName="border" Property="Background" Value="#EEF2F6"/>
-                                    </Trigger>
-                                </ControlTemplate.Triggers>
-                            </ControlTemplate>
-                        </Button.Template>
-                    </Button>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button x:Name="btnInsertHistoryNow" Click="btnInsertHistoryNow_Click" Content="통계 데이터 1개 기록 📥" Width="180" Height="40" Margin="0,0,10,0"
+                                Background="#6366F1" Foreground="White" FontWeight="Bold" FontSize="13" Cursor="Hand" BorderThickness="0">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="6">
+                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="border" Property="Opacity" Value="0.9"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                        <Button x:Name="btnExport" Click="btnExport_Click" Content="EXPORT DATA LOG (.CSV)" Width="200" Height="40"
+                                Background="Transparent" Foreground="#6366F1" BorderBrush="#6366F1" BorderThickness="1.5" FontWeight="Bold">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6">
+                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="border" Property="Background" Value="#EEF2F6"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </StackPanel>
                 </Grid>
 
                 <!-- Cloud Simulator Controls -->
@@ -355,6 +372,7 @@
                             <Button x:Name="btnSimHot" Click="btnSimHot_Click" Content="더움 경고 발생" Width="130" Height="36" Margin="6,0" Background="#F43F5E" Style="{StaticResource ActionButtonStyle}"/>
                             <Button x:Name="btnSimCold" Click="btnSimCold_Click" Content="추움 경고 발생" Width="130" Height="36" Margin="6,0" Background="#0EA5E9" Style="{StaticResource ActionButtonStyle}"/>
                             <Button x:Name="btnSimHungry" Click="btnSimHungry_Click" Content="배고픔 경고 발생" Width="130" Height="36" Margin="6,0" Background="#F59E0B" Style="{StaticResource ActionButtonStyle}"/>
+                            <Button x:Name="btnSimPressure" Click="btnSimPressure_Click" Content="압박 경고 발생" Width="130" Height="36" Margin="6,0" Background="#8B5CF6" Style="{StaticResource ActionButtonStyle}"/>
                         </StackPanel>
                     </Grid>
                 </Border>

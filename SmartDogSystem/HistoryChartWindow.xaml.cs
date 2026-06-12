@@ -108,8 +108,9 @@ namespace SmartDogSystem
             _xAxesPressure = new Axis[] { new Axis { LabelsRotation = 15, LabelsPaint = textPaint, SeparatorsPaint = separatorPaint } };
             _xAxesVibration = new Axis[] { new Axis { LabelsRotation = 15, LabelsPaint = textPaint, SeparatorsPaint = separatorPaint } };
 
-            // Y축 범위 수동 조절 설정 (피부 온도는 10~45℃, 습도는 0~100%, 압력은 0~5000Pa, 진동은 0~5000Hz)
-            _yAxesTemp = new Axis[] { new Axis { MinLimit = 10, MaxLimit = 45, LabelsPaint = textPaint, SeparatorsPaint = separatorPaint } };
+            // Y축 범위 수동 조절 설정 (피부 온도는 0~45℃, 습도는 0~100%, 압력은 0~5000Pa, 진동은 0~5000Hz)
+            _yAxesTemp = new Axis[] { new Axis { MinLimit = 0, MaxLimit = 45, LabelsPaint = textPaint, SeparatorsPaint = separatorPaint } };
+
             _yAxesHumid = new Axis[] { new Axis { MinLimit = 0, MaxLimit = 100, LabelsPaint = textPaint, SeparatorsPaint = separatorPaint } };
             _yAxesPressure = new Axis[] { new Axis { MinLimit = 0, MaxLimit = 5000, LabelsPaint = textPaint, SeparatorsPaint = separatorPaint } };
             _yAxesVibration = new Axis[] { new Axis { MinLimit = 0, MaxLimit = 5000, LabelsPaint = textPaint, SeparatorsPaint = separatorPaint } };
@@ -174,7 +175,7 @@ namespace SmartDogSystem
                     int days = 1;
                     if (rbDaily.IsChecked == true) days = 1;
                     else if (rbWeekly.IsChecked == true) days = 7;
-                    else if (rbMonthly.IsChecked == true) days = 30;
+                    else if (rbMonthly.IsChecked == true) days = 365;
 
                     await LoadDataAsync(days);
                 }
@@ -216,28 +217,96 @@ namespace SmartDogSystem
             var pressValues = new List<double>();
             var vibeValues = new List<double>();
 
-            string fmt = days <= 1 ? "HH:mm" : "MM/dd HH:mm";
-
-            if (historyData != null && historyData.Any())
+            if (days == 1)
             {
-                foreach (var data in historyData.OrderBy(x => x.CreatedAt))
+                // 일간: 1시 ~ 24시 (총 24시간)
+                for (int h = 1; h <= 24; h++)
                 {
-                    DateTime localTime = data.CreatedAt.ToLocalTime();
-                    labels.Add(localTime.ToString(fmt));
-                    tempValues.Add(data.Temperature);
-                    humidValues.Add(data.Humidity);
-                    pressValues.Add(data.Pressure);
-                    vibeValues.Add(data.Vibration);
+                    labels.Add($"{h}시");
+                }
+
+                // 각 데이터의 Hour+1 (1~24) 기준으로 그룹화
+                var grouped = historyData?
+                    .GroupBy(x => x.CreatedAt.ToLocalTime().Hour + 1)
+                    .ToDictionary(g => g.Key, g => g.ToList()) ?? new Dictionary<int, List<SensorHistory>>();
+
+                for (int h = 1; h <= 24; h++)
+                {
+                    if (grouped.TryGetValue(h, out var list) && list.Any())
+                    {
+                        tempValues.Add(list.Average(x => x.Temperature));
+                        humidValues.Add(list.Average(x => x.Humidity));
+                        pressValues.Add(list.Average(x => x.Pressure));
+                        vibeValues.Add(list.Average(x => x.Vibration));
+                    }
+                    else
+                    {
+                        tempValues.Add(0);
+                        humidValues.Add(0);
+                        pressValues.Add(0);
+                        vibeValues.Add(0);
+                    }
+                }
+            }
+            else if (days == 7)
+            {
+                // 주간: 월요일 ~ 일요일 (총 7일)
+                string[] dayNames = { "월요일", "화요일", "수요일", "목요일", "금요일", "토요일", "일요일" };
+                labels.AddRange(dayNames);
+
+                // DayOfWeek를 월요일=0, 화요일=1 ... 일요일=6 으로 매핑
+                var grouped = historyData?
+                    .GroupBy(x => ((int)x.CreatedAt.ToLocalTime().DayOfWeek + 6) % 7)
+                    .ToDictionary(g => g.Key, g => g.ToList()) ?? new Dictionary<int, List<SensorHistory>>();
+
+                for (int i = 0; i < 7; i++)
+                {
+                    if (grouped.TryGetValue(i, out var list) && list.Any())
+                    {
+                        tempValues.Add(list.Average(x => x.Temperature));
+                        humidValues.Add(list.Average(x => x.Humidity));
+                        pressValues.Add(list.Average(x => x.Pressure));
+                        vibeValues.Add(list.Average(x => x.Vibration));
+                    }
+                    else
+                    {
+                        tempValues.Add(0);
+                        humidValues.Add(0);
+                        pressValues.Add(0);
+                        vibeValues.Add(0);
+                    }
                 }
             }
             else
             {
-                // 데이터가 없을 때 더미 값 (가시적 UI 확보용)
-                labels.Add(DateTime.Now.ToString(fmt));
-                tempValues.Add(36.5);
-                humidValues.Add(0);
-                pressValues.Add(0);
-                vibeValues.Add(0);
+                // 월간: 1월 ~ 12월 (총 12달)
+                for (int m = 1; m <= 12; m++)
+                {
+                    labels.Add($"{m}월");
+                }
+
+                // Month (1~12) 기준으로 그룹화
+                var grouped = historyData?
+                    .GroupBy(x => x.CreatedAt.ToLocalTime().Month)
+                    .ToDictionary(g => g.Key, g => g.ToList()) ?? new Dictionary<int, List<SensorHistory>>();
+
+                for (int m = 1; m <= 12; m++)
+                {
+                    if (grouped.TryGetValue(m, out var list) && list.Any())
+                    {
+                        tempValues.Add(list.Average(x => x.Temperature));
+                        humidValues.Add(list.Average(x => x.Humidity));
+                        pressValues.Add(list.Average(x => x.Pressure));
+                        vibeValues.Add(list.Average(x => x.Vibration));
+                    }
+                    else
+                    {
+                        tempValues.Add(0);
+                        humidValues.Add(0);
+                        pressValues.Add(0);
+                        vibeValues.Add(0);
+                    }
+                }
             }
 
             var textPaint = new SolidColorPaint(SKColor.Parse("#475569"));

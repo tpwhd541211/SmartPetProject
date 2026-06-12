@@ -48,6 +48,17 @@ namespace SmartDogSystem
                     cbDeviceSelection.SelectedIndex = 0;
                 }
 
+                // 이벤트 로그용 반려견 필터 콤보박스 아이템 소스 설정
+                var pets = await SupabaseService.GetAllPetsAsync();
+                if (pets != null)
+                {
+                    var filterList = new List<Pet>();
+                    filterList.Add(new Pet { Id = 0, Name = "전체 반려견" });
+                    filterList.AddRange(pets);
+                    cbFilterPet.ItemsSource = filterList;
+                    cbFilterPet.SelectedIndex = 0; // "전체 반려견" 기본 선택
+                }
+
                 var models = await SupabaseService.GetDeviceModelsAsync();
                 cbModelSelection.ItemsSource = models;
                 if (models != null && models.Count > 0)
@@ -135,17 +146,30 @@ namespace SmartDogSystem
 
         private async void LoadEventLogs()
         {
+            await LoadEventLogsFilteredAsync();
+        }
+
+        private async Task LoadEventLogsFilteredAsync()
+        {
             try
             {
-                var logs = await SupabaseService.GetEventLogsAsync();
-                if (logs != null)
+                if (cbFilterPet.SelectedValue is long selectedId)
                 {
-                    dgEventLogs.ItemsSource = logs;
+                    if (selectedId == 0)
+                    {
+                        var logs = await SupabaseService.GetEventLogsAsync();
+                        dgEventLogs.ItemsSource = logs;
+                    }
+                    else
+                    {
+                        var logs = await SupabaseService.GetEventLogsByPetAsync(selectedId);
+                        dgEventLogs.ItemsSource = logs;
+                    }
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"이벤트 로그 로드 실패: {ex.Message}", "오류", MessageBoxButton.OK, MessageBoxImage.Error);
+                System.Diagnostics.Debug.WriteLine($"필터링 이벤트 로그 로드 실패: {ex.Message}");
             }
         }
 
@@ -313,6 +337,52 @@ namespace SmartDogSystem
                             MessageBox.Show("사용자 삭제 처리 중 오류가 발생했습니다.", "오류", MessageBoxButton.OK, MessageBoxImage.Error);
                         }
                     }
+                }
+            }
+        }
+
+        private async void cbFilterPet_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            await LoadEventLogsFilteredAsync();
+        }
+
+        private async void btnDeleteDevice_Click(object sender, RoutedEventArgs e)
+        {
+            var button = sender as Button;
+            if (button != null)
+            {
+                var device = button.DataContext as Device;
+                if (device != null)
+                {
+                    var result = MessageBox.Show($"정말로 기기 ID {device.Id} (시리얼: {device.SerialNumber})를 삭제하시겠습니까?\n이 장비에 바인딩된 펫 연동 및 시뮬레이터 설정 정보도 함께 지워집니다.", "장비 삭제 경고", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+                    if (result == MessageBoxResult.Yes)
+                    {
+                        bool success = await SupabaseService.DeleteDeviceAsync(device.Id);
+                        if (success)
+                        {
+                            MessageBox.Show("장비 정보가 데이터베이스에서 성공적으로 삭제되었습니다.", "삭제 완료", MessageBoxButton.OK, MessageBoxImage.Information);
+                            await LoadDevicesAndModelsAsync();
+                        }
+                        else
+                        {
+                            MessageBox.Show("장비 삭제 처리 중 오류가 발생했습니다.", "오류", MessageBoxButton.OK, MessageBoxImage.Error);
+                        }
+                    }
+                }
+            }
+        }
+
+        private void btnShowPetDetails_Click(object sender, RoutedEventArgs e)
+        {
+            var button = sender as Button;
+            if (button != null)
+            {
+                var user = button.DataContext as UserProfile;
+                if (user != null)
+                {
+                    UserPetsDetailWindow detailsWindow = new UserPetsDetailWindow(user);
+                    detailsWindow.Owner = this;
+                    detailsWindow.ShowDialog();
                 }
             }
         }
