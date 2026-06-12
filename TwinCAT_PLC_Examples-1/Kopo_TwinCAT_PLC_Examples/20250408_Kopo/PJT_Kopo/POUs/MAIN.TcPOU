@@ -1,0 +1,319 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <POU Name="MAIN" Id="{b1e0470e-9384-42f6-a693-a14c77670239}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM MAIN
+VAR
+	VibrationSensorScaled		:	REAL;
+	PressureSensorScaled		: 	REAL;
+	TemperatureScaled			: 	REAL;
+	HumiditySensorScaled		: 	REAL;
+	AOVoltage					: 	INT;
+	
+	// 실습 실행 상태 관리
+    bEx01_SimpleLampOn_Exec : BOOL := FALSE;
+    bEx02_AndLampControl_Exec : BOOL := FALSE;
+    bEx03_OrLampControl_Exec : BOOL := FALSE;
+    bEx04_OneToOneControl_Exec : BOOL := FALSE;
+    bEx05_GroupLampControl_Exec : BOOL := FALSE;
+    bEx06_SelfHoldControl_Exec : BOOL := FALSE;
+    bEx07_SensorDigitalInput_Exec : BOOL := FALSE;
+    bEx08_PressureSensorCtrl_Exec : BOOL := FALSE;
+    bEx09_VibrationSensorCtrl_Exec : BOOL := FALSE;
+    bEx10_TempSensorCtrl_Exec : BOOL := FALSE;
+    bEx11_HumiditySensorCtrl_Exec : BOOL := FALSE;
+    bEx12_AnalogOutputCtrl_Exec : BOOL := FALSE;
+	
+
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// 각 실습 초기화 및 실행 함수 정의
+
+// 예시: 실습 1 - SimpleLampOn
+IF bEx01_SimpleLampOn_Exec THEN
+    Ex01_SimpleLampOn(); // 실습 1 호출
+END_IF
+
+// 예시: 실습 2 - AndLampControl
+IF bEx02_AndLampControl_Exec THEN
+    Ex02_AndLampControl(); // 실습 2 호출
+END_IF
+
+// 실습 3부터 12까지 동일한 방식으로 관리
+IF bEx03_OrLampControl_Exec THEN
+    Ex03_OrLampControl(); // 실습 3 호출
+END_IF
+
+IF bEx04_OneToOneControl_Exec THEN
+    Ex04_OneToOneControl(); // 실습 4 호출
+END_IF
+
+IF bEx05_GroupLampControl_Exec THEN
+    Ex05_GroupLampControl(); // 실습 5 호출
+END_IF
+
+IF bEx06_SelfHoldControl_Exec THEN
+    Ex06_SelfHoldControl(); // 실습 6 호출
+END_IF
+
+IF bEx07_SensorDigitalInput_Exec THEN
+    Ex07_SensorDigitalInput(); // 실습 7 호출
+END_IF
+
+IF bEx08_PressureSensorCtrl_Exec THEN
+    Ex08_PressureSensorCtrl(); // 실습 8 호출
+END_IF
+
+IF bEx09_VibrationSensorCtrl_Exec THEN
+    Ex09_VibrationSensorCtrl(); // 실습 9 호출
+END_IF
+
+IF bEx10_TempSensorCtrl_Exec THEN
+    Ex10_TempSensorCtrl(); // 실습 10 호출
+END_IF
+
+IF bEx11_HumiditySensorCtrl_Exec THEN
+    Ex11_HumiditySensorCtrl(); // 실습 11 호출
+END_IF
+
+IF bEx12_AnalogOutputCtrl_Exec THEN
+    Ex12_AnalogOutputCtrl(); // 실습 12 호출
+END_IF
+]]></ST>
+    </Implementation>
+    <Action Name="Ex01_SimpleLampOn" Id="{49460991-492b-4b85-9c31-fe47524382b0}">
+      <Implementation>
+        <ST><![CDATA[IF NX_ID5342.Button1 THEN
+    NX_OD5121.Lamp1 := TRUE;    (* Lamp1 점등 *)
+ELSE
+    NX_OD5121.Lamp1 := FALSE;   (* Lamp1 소등 *)
+END_IF]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="Ex02_AndLampControl" Id="{c76a7137-ed59-4ba1-b974-a64740cc7bbe}">
+      <Implementation>
+        <ST><![CDATA[IF NX_ID5342.Button1 AND NX_ID5342.Button2 THEN
+    NX_OD5121.Lamp1 := TRUE;    (* Lamp1 점등 *)
+ELSE
+    NX_OD5121.Lamp1 := FALSE;   (* Lamp1 소등 *)
+END_IF]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="Ex03_OrLampControl" Id="{dda596d6-0ac2-4ae7-af39-00438cbc6c14}">
+      <Implementation>
+        <ST><![CDATA[IF NX_ID5342.Button1 OR NX_ID5342.Button2 THEN
+    NX_OD5121.Lamp1 := TRUE;    (* Lamp1 점등 *)
+ELSE
+    NX_OD5121.Lamp1 := FALSE;   (* Lamp1 소등 *)
+END_IF]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="Ex04_OneToOneControl" Id="{c75a2085-fe85-482e-85a9-6c661f8df073}">
+      <Implementation>
+        <ST><![CDATA[IF NX_ID5342.Button1 THEN
+    NX_OD5121.Lamp1 := TRUE;    (* Lamp1 점등 *)
+ELSE
+    NX_OD5121.Lamp1 := FALSE;   (* Lamp1 소등 *)
+END_IF
+
+IF NX_ID5342.Button2 THEN
+    NX_OD5121.Lamp2 := TRUE;    (* Lamp2 점등 *)
+ELSE
+    NX_OD5121.Lamp2 := FALSE;   (* Lamp2 소등 *)
+END_IF
+
+IF NX_ID5342.Button3 THEN
+    NX_OD5121.Lamp3 := TRUE;    (* Lamp3 점등 *)
+ELSE
+    NX_OD5121.Lamp3 := FALSE;   (* Lamp3 소등 *)
+END_IF]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="Ex05_GroupLampControl" Id="{d95fa2f0-217d-429f-9d51-78dece7f328b}">
+      <Implementation>
+        <ST><![CDATA[IF NX_ID5342.Button1 THEN
+    NX_OD5121.Lamp1 := TRUE;    (* Lamp1 점등 *)
+    NX_OD5121.Lamp2 := TRUE;    (* Lamp2 점등 *)
+ELSE
+    NX_OD5121.Lamp1 := FALSE;   (* Lamp1 소등 *)
+    NX_OD5121.Lamp2 := FALSE;   (* Lamp2 소등 *)
+END_IF
+
+IF NX_ID5342.Button2 THEN
+    NX_OD5121.Lamp3 := TRUE;    (* Lamp3 점등 *)
+    NX_OD5121.Lamp4 := TRUE;    (* Lamp4 점등 *)
+ELSE
+    NX_OD5121.Lamp3 := FALSE;   (* Lamp3 소등 *)
+    NX_OD5121.Lamp4 := FALSE;   (* Lamp4 소등 *)
+END_IF]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="Ex06_SelfHoldControl" Id="{97fd334f-446a-4b8c-a78b-4312956ba01e}">
+      <Implementation>
+        <ST><![CDATA[(* Button1이 눌리면 Lamp1이 점등되고, 이후 입력이 끊어져도 Lamp1은 유지됨 *)
+IF NX_ID5342.Button1 THEN
+    NX_OD5121.Lamp1 := TRUE;   (* Lamp1 점등 *)
+END_IF
+
+(* Button2가 눌리면 Lamp1이 소등됨 *)
+IF NX_ID5342.Button2 THEN
+    NX_OD5121.Lamp1 := FALSE;  (* Lamp1 소등 *)
+END_IF]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="Ex07_SensorDigitalInput" Id="{0169916e-7851-4116-b9cc-3ed2b99b9725}">
+      <Implementation>
+        <ST><![CDATA[IF NX_ID5342.Button1 THEN
+    NX_OD5121.Lamp1 := TRUE;    (* Lamp1 점등 *)
+ELSE
+    NX_OD5121.Lamp1 := FALSE;   (* Lamp1 소등 *)
+END_IF
+
+IF NX_ID5342.Button2 THEN
+    NX_OD5121.Lamp2 := TRUE;    (* Lamp2 점등 *)
+ELSE
+    NX_OD5121.Lamp2 := FALSE;   (* Lamp2 소등 *)
+END_IF]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="Ex08_PressureSensorCtrl" Id="{c79db367-2bb0-494a-8492-62b09d7b1a78}">
+      <Implementation>
+        <ST><![CDATA[// 압력 센서의 원본 값을 범위 0-32767에서 0-10으로 변
+PressureSensorScaled := F_Scale(input_value:=NX_AD4203.Pressure_Sensor , input_min:=0 , input_max:=32767 , output_min:=0 , output_max:=10 );
+
+// 압력 센서 값이 0 이상일 때 Lamp1을 점등
+IF PressureSensorScaled >= 5 THEN
+    NX_OD5121.Lamp1 := TRUE;  // Lamp1 점등
+ELSE
+    NX_OD5121.Lamp1 := FALSE; // Lamp1 소등
+END_IF]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="Ex09_VibrationSensorCtrl" Id="{93058bd5-c1f1-42a6-b166-0454fcab318a}">
+      <Implementation>
+        <ST><![CDATA[// 진동 센서의 원본 값을 범위 0-32767에서 0-10으로 변
+VibrationSensorScaled := F_Scale(input_value:=NX_AD4203.Vibration_Sensor , input_min:=0 , input_max:=32767 , output_min:=0 , output_max:=10 );
+
+// 진동 센서 값이 0 이상일 때 Lamp1을 점등
+IF VibrationSensorScaled >= 5 THEN
+    NX_OD5121.Lamp1 := TRUE;  // Lamp1 점등
+ELSE
+    NX_OD5121.Lamp1 := FALSE; // Lamp1 소등
+END_IF]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="Ex10_TempSensorCtrl" Id="{4dad537c-0e13-42ee-adfb-3d32c766a134}">
+      <Implementation>
+        <ST><![CDATA[// 온도 센서의 원본 값을 범위 0-32767에서 0-10으로 변
+TemperatureScaled := F_Scale(input_value:=NX_AD4203.Temperature_Sensor , input_min:=0 , input_max:=32767 , output_min:=0 , output_max:=10 );
+
+// 온도 센서 값이 0 이상일 때 Lamp1을 점등
+IF VibrationSensorScaled >= 5 THEN
+    NX_OD5121.Lamp1 := TRUE;  // Lamp1 점등
+ELSE
+    NX_OD5121.Lamp1 := FALSE; // Lamp1 소등
+END_IF]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="Ex11_HumiditySensorCtrl" Id="{48cb4c95-2877-41d9-a100-dd204a8d431d}">
+      <Implementation>
+        <ST><![CDATA[// 습도 센서의 원본 값을 범위 0-32767에서 0-10으로 변
+HumiditySensorScaled := F_Scale(input_value:=NX_AD4203.Humidity_Sensor , input_min:=0 , input_max:=32767 , output_min:=0 , output_max:=10 );
+
+// 습도 센서 값이 0 이상일 때 Lamp1을 점등
+IF HumiditySensorScaled >= 5 THEN
+    NX_OD5121.Lamp1 := TRUE;  // Lamp1 점등
+ELSE
+    NX_OD5121.Lamp1 := FALSE; // Lamp1 소등
+END_IF]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="Ex12_AnalogOutputCtrl" Id="{cbbf2401-d143-4e60-a9de-8ed92a742575}">
+      <Implementation>
+        <ST><![CDATA[// 각 버튼에 대한 전압 출력 값 설정
+IF NX_ID5342.Button1 THEN
+    AOVoltage := 25;   // Button1 눌렀을 때 2.5V 출력
+ELSIF NX_ID5342.Button2 THEN
+    AOVoltage := 50;   // Button2 눌렀을 때 5.0V 출력
+ELSIF NX_ID5342.Button3 THEN
+    AOVoltage := 75;   // Button3 눌렀을 때 7.5V 출력
+ELSIF NX_ID5342.Button4 THEN
+    AOVoltage := 100;  // Button4 눌렀을 때 10.0V 출력
+ELSE
+    AOVoltage := 0;    // 버튼이 눌리지 않으면 출력 없음
+END_IF
+
+// 아날로그 출력 전압 설정
+NX_DA3605.Voltage_Display := AOVoltage;
+]]></ST>
+      </Implementation>
+    </Action>
+    <LineIds Name="MAIN">
+      <LineId Id="72" Count="4" />
+      <LineId Id="78" Count="4" />
+      <LineId Id="84" Count="4" />
+      <LineId Id="90" Count="3" />
+      <LineId Id="95" Count="3" />
+      <LineId Id="100" Count="3" />
+      <LineId Id="105" Count="3" />
+      <LineId Id="110" Count="3" />
+      <LineId Id="115" Count="3" />
+      <LineId Id="120" Count="3" />
+      <LineId Id="125" Count="3" />
+      <LineId Id="130" Count="3" />
+      <LineId Id="135" Count="0" />
+      <LineId Id="30" Count="0" />
+    </LineIds>
+    <LineIds Name="MAIN.Ex01_SimpleLampOn">
+      <LineId Id="10" Count="3" />
+      <LineId Id="3" Count="0" />
+    </LineIds>
+    <LineIds Name="MAIN.Ex02_AndLampControl">
+      <LineId Id="6" Count="3" />
+      <LineId Id="1" Count="0" />
+    </LineIds>
+    <LineIds Name="MAIN.Ex03_OrLampControl">
+      <LineId Id="2" Count="3" />
+      <LineId Id="1" Count="0" />
+    </LineIds>
+    <LineIds Name="MAIN.Ex04_OneToOneControl">
+      <LineId Id="2" Count="15" />
+      <LineId Id="1" Count="0" />
+    </LineIds>
+    <LineIds Name="MAIN.Ex05_GroupLampControl">
+      <LineId Id="2" Count="13" />
+      <LineId Id="1" Count="0" />
+    </LineIds>
+    <LineIds Name="MAIN.Ex06_SelfHoldControl">
+      <LineId Id="25" Count="7" />
+      <LineId Id="1" Count="0" />
+    </LineIds>
+    <LineIds Name="MAIN.Ex07_SensorDigitalInput">
+      <LineId Id="2" Count="9" />
+      <LineId Id="1" Count="0" />
+    </LineIds>
+    <LineIds Name="MAIN.Ex08_PressureSensorCtrl">
+      <LineId Id="12" Count="7" />
+      <LineId Id="1" Count="0" />
+    </LineIds>
+    <LineIds Name="MAIN.Ex09_VibrationSensorCtrl">
+      <LineId Id="22" Count="0" />
+      <LineId Id="32" Count="0" />
+      <LineId Id="24" Count="5" />
+      <LineId Id="1" Count="0" />
+    </LineIds>
+    <LineIds Name="MAIN.Ex10_TempSensorCtrl">
+      <LineId Id="2" Count="7" />
+      <LineId Id="1" Count="0" />
+    </LineIds>
+    <LineIds Name="MAIN.Ex11_HumiditySensorCtrl">
+      <LineId Id="2" Count="7" />
+      <LineId Id="1" Count="0" />
+    </LineIds>
+    <LineIds Name="MAIN.Ex12_AnalogOutputCtrl">
+      <LineId Id="16" Count="13" />
+      <LineId Id="1" Count="0" />
+      <LineId Id="30" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

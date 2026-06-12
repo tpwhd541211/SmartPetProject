@@ -67,15 +67,19 @@ namespace SmartDogSystem
         public Axis[] XAxes { get; set; }
         public Axis[] YAxes { get; set; }
 
+        private Pet? _currentPet = null;
+        private Device? _currentDevice = null;
+        private bool _isConnectingWs = false;
+
         public UserMonitorWindow(UserProfile userProfile)
         {
             InitializeComponent();
             _profile = userProfile;
 
             txtUserInfo.Text = $"{_profile.Name} 보호자님";
-            txtDogName.Text = $"{_profile.DogName} (반려견)";
+            txtDogName.Text = "반려동물 로딩 중...";
 
-            if (_profile.Role == "관리자")
+            if (_profile.Role == "관리자" || _profile.Role == "관리자(어드민)")
             {
                 btnAdminSettings.Visibility = Visibility.Visible;
             }
@@ -125,18 +129,87 @@ namespace SmartDogSystem
             };
 
             DataContext = this;
-
-            ConnectSupabaseWebSocket();
             SetLockState(false);
 
-            // DB에서 마지막 저장된 전원 상태 읽어 초기 UI에 반영
-            _ = InitCollarPowerFromDbAsync();
+            // DB에서 펫 정보 불러오기 시작
+            _ = LoadPetsAndInitializeAsync();
 
             // DB 시뮬레이션 감시용 타이머 가동
             _simulationTimer = new DispatcherTimer();
             _simulationTimer.Interval = TimeSpan.FromSeconds(2);
             _simulationTimer.Tick += SimulationTimer_Tick;
             _simulationTimer.Start();
+        }
+
+        private async Task LoadPetsAndInitializeAsync()
+        {
+            try
+            {
+                var pets = await SupabaseService.GetPetsByOwnerAsync(_profile.Id);
+                Dispatcher.Invoke(() =>
+                {
+                    cbPetSelection.ItemsSource = pets;
+                    if (pets != null && pets.Count > 0)
+                    {
+                        cbPetSelection.SelectedIndex = 0;
+                    }
+                    else
+                    {
+                        txtDogName.Text = "등록된 반려동물이 없습니다.";
+                        txtDogStatus.Text = "장비 없음";
+                    }
+                });
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"반려동물 목록을 불러오지 못했습니다: {ex.Message}", "오류", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private async void cbPetSelection_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+        {
+            if (cbPetSelection.SelectedItem is Pet selectedPet)
+            {
+                _currentPet = selectedPet;
+                txtDogName.Text = $"{selectedPet.Name} ({selectedPet.Species})";
+
+                // 기존 소켓 연결이 있는 경우 명확하게 Close 처리
+                if (_webSocket != null && _webSocket.State == WebSocketState.Open)
+                {
+                    try
+                    {
+                        _ = _webSocket.CloseAsync(WebSocketCloseStatus.NormalClosure, "Switching Pet", CancellationToken.None);
+                    }
+                    catch { }
+                }
+                _wsCts?.Cancel();
+                _webSocket?.Dispose();
+                _webSocket = null;
+                _isWsConnected = false;
+
+                elWsState.Fill = _warningBrush;
+                txtWsState.Text = "장비 연동 조회 중...";
+
+                // 선택된 펫의 현재 활성화된 실제 장비 로드
+                var device = await SupabaseService.GetActiveDeviceForPetAsync(selectedPet.Id);
+                _currentDevice = device;
+
+                if (device != null)
+                {
+                    txtDogStatus.Text = "장비 연동됨 (전원 확인 중)";
+                    // DB에서 장비 전원 상태 로드
+                    await InitCollarPowerFromDbAsync(device.Id);
+                    // 장비의 채널로 웹소켓 연결 시도
+                    ConnectSupabaseWebSocket(device.Id);
+                }
+                else
+                {
+                    txtDogStatus.Text = "연동된 장비 없음";
+                    txtCollarPowerState.Text = "목줄 전원: --";
+                    elCollarPowerState.Fill = _inactiveBrush;
+                    SetLockState(false);
+                }
+            }
         }
 
         private void SetLockState(bool isAttached)
@@ -153,9 +226,9 @@ namespace SmartDogSystem
         }
 
         /// <summary>앱 시작 시 DB에서 마지막 저장된 전원 상태를 읽어 전원 인디케이터를 초기화합니다.</summary>
-        private async Task InitCollarPowerFromDbAsync()
+        private async Task InitCollarPowerFromDbAsync(long deviceId)
         {
-            bool powerOn = await SupabaseService.GetCollarPowerAsync();
+            bool powerOn = await SupabaseService.GetCollarPowerAsync(deviceId);
             Dispatcher.Invoke(() =>
             {
                 if (powerOn)
@@ -173,8 +246,11 @@ namespace SmartDogSystem
             });
         }
 
-        private async void ConnectSupabaseWebSocket()
+        private async void ConnectSupabaseWebSocket(long deviceId)
         {
+            if (_isConnectingWs) return;
+            _isConnectingWs = true;
+
             string wsUrl = SupabaseService.SupabaseUrl.Replace("https://", "wss://") + "/realtime/v1/websocket?apikey=" + SupabaseService.SupabaseKey;
             _webSocket = new ClientWebSocket();
             _wsCts = new CancellationTokenSource();
@@ -185,13 +261,13 @@ namespace SmartDogSystem
                 _isWsConnected = true;
 
                 elWsState.Fill = _normalBrush;
-                txtWsState.Text = "수집기 연결: 온라인 (실시간)";
+                txtWsState.Text = $"수집기 연결: 기기 {deviceId} 온라인";
 
                 await SendWsMessageAsync("phoenix", "phx_join", new { });
-                await SendWsMessageAsync("realtime:pet-collar-channel", "phx_join", new { config = new { broadcast = new { self = true } } });
+                await SendWsMessageAsync($"realtime:device-{deviceId}", "phx_join", new { config = new { broadcast = new { self = true } } });
 
                 _ = StartWsHeartbeatLoopAsync();
-                _ = ListenWsMessagesLoopAsync();
+                _ = ListenWsMessagesLoopAsync(deviceId);
             }
             catch (Exception ex)
             {
@@ -199,6 +275,10 @@ namespace SmartDogSystem
                 elWsState.Fill = _warningBrush;
                 txtWsState.Text = "수집기 연결: 통신 오류";
                 Console.WriteLine($"WebSocket Connection Fail: {ex.Message}");
+            }
+            finally
+            {
+                _isConnectingWs = false;
             }
         }
 
@@ -232,7 +312,7 @@ namespace SmartDogSystem
             }
         }
 
-        private async Task ListenWsMessagesLoopAsync()
+        private async Task ListenWsMessagesLoopAsync(long deviceId)
         {
             var buffer = new byte[8192];
             while (_isWsConnected && _webSocket != null && _webSocket.State == WebSocketState.Open)
@@ -253,6 +333,11 @@ namespace SmartDogSystem
                 }
             }
 
+            if (_wsCts != null && _wsCts.IsCancellationRequested)
+            {
+                return; // 재접속 없이 스레드 정상 종료
+            }
+
             _isWsConnected = false;
             Dispatcher.Invoke(() =>
             {
@@ -260,7 +345,7 @@ namespace SmartDogSystem
                 txtWsState.Text = "수집기 연결: 오프라인 (재시도 중)";
             });
             await Task.Delay(5000);
-            ConnectSupabaseWebSocket();
+            ConnectSupabaseWebSocket(deviceId);
         }
 
         private void ParseRealtimeMessage(string json)
@@ -377,7 +462,10 @@ namespace SmartDogSystem
                     _forceHotActive = false;
                     _tempOffset = 0;
                     _vibeOffset = 0;
-                    _ = SupabaseService.UpdateSimulationTriggerAsync("force_hot_event", false);
+                    if (_currentDevice != null)
+                    {
+                        _ = SupabaseService.UpdateSimulationTriggerAsync(_currentDevice.Id, "force_hot_event", false);
+                    }
                     _hotResolvedTime = DateTime.Now;
 
                     if (_isAcOn)
@@ -407,7 +495,10 @@ namespace SmartDogSystem
                     _forceColdActive = false;
                     _tempOffset = 0;
                     _vibeOffset = 0;
-                    _ = SupabaseService.UpdateSimulationTriggerAsync("force_cold_event", false);
+                    if (_currentDevice != null)
+                    {
+                        _ = SupabaseService.UpdateSimulationTriggerAsync(_currentDevice.Id, "force_cold_event", false);
+                    }
                     _coldResolvedTime = DateTime.Now;
 
                     if (_isHeaterOn)
@@ -434,7 +525,10 @@ namespace SmartDogSystem
                 {
                     _forceHungryActive = false;
                     _vibeOffset = 0;
-                    _ = SupabaseService.UpdateSimulationTriggerAsync("force_hungry_event", false);
+                    if (_currentDevice != null)
+                    {
+                        _ = SupabaseService.UpdateSimulationTriggerAsync(_currentDevice.Id, "force_hungry_event", false);
+                    }
                     _hungryResolvedTime = DateTime.Now;
 
                     if (_isFeederOn)
@@ -542,6 +636,7 @@ namespace SmartDogSystem
 
         private async Task SendControlBroadcastAsync(bool acActive, bool heaterActive, bool feederActive)
         {
+            if (_currentDevice == null) return;
             if (!_isWsConnected || _webSocket == null || _webSocket.State != WebSocketState.Open) return;
 
             try
@@ -557,7 +652,7 @@ namespace SmartDogSystem
                         feeder_active = feederActive
                     }
                 };
-                await SendWsMessageAsync("realtime:pet-collar-channel", "broadcast", payload);
+                await SendWsMessageAsync($"realtime:device-{_currentDevice.Id}", "broadcast", payload);
             }
             catch (Exception ex)
             {
@@ -647,8 +742,11 @@ namespace SmartDogSystem
         // --- 시뮬레이션 타이머 감시 ---
         private async void SimulationTimer_Tick(object? sender, EventArgs e)
         {
+            if (_currentDevice == null) return;
+            long deviceId = _currentDevice.Id;
+
             // ① DB에서 목줄 전원 상태를 읽어 전원 인디케이터 갱신 (WebSocket 유무와 무관)
-            bool dbPower = await SupabaseService.GetCollarPowerAsync();
+            bool dbPower = await SupabaseService.GetCollarPowerAsync(deviceId);
 
             if (dbPower)
             {
@@ -682,7 +780,7 @@ namespace SmartDogSystem
             }
 
             // 어드민 설정 가져오기
-            var adminSettings = await SupabaseService.GetAdminSettingsAsync();
+            var adminSettings = await SupabaseService.GetAdminSettingsAsync(deviceId);
             if (adminSettings != null)
             {
                 _tempHotThreshold = adminSettings.TempHot;
@@ -691,7 +789,7 @@ namespace SmartDogSystem
                 _pressMaxThreshold = adminSettings.PressMax;
             }
 
-            var triggers = await SupabaseService.GetSimulationTriggersAsync();
+            var triggers = await SupabaseService.GetSimulationTriggersAsync(deviceId);
             if (triggers != null)
             {
                 // 더움
@@ -752,14 +850,31 @@ namespace SmartDogSystem
 
         private void btnAdminSettings_Click(object sender, RoutedEventArgs e)
         {
-            AdminSettingsWindow settingsWindow = new AdminSettingsWindow();
+            if (_currentDevice == null)
+            {
+                MessageBox.Show("연동된 장비가 없어 설정을 변경할 수 없습니다.", "알림", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            AdminSettingsWindow settingsWindow = new AdminSettingsWindow(_currentDevice.Id);
             settingsWindow.Owner = this;
             settingsWindow.ShowDialog();
         }
 
+        private void btnAddPet_Click(object sender, RoutedEventArgs e)
+        {
+            AddPetWindow addPetWindow = new AddPetWindow(_profile.Id);
+            addPetWindow.Owner = this;
+            if (addPetWindow.ShowDialog() == true)
+            {
+                _ = LoadPetsAndInitializeAsync();
+            }
+        }
+
         private void btnShowHistory_Click(object sender, RoutedEventArgs e)
         {
-            HistoryChartWindow historyWindow = new HistoryChartWindow();
+            long petId = _currentPet?.Id ?? 0;
+            HistoryChartWindow historyWindow = new HistoryChartWindow(_profile.Id, petId);
             historyWindow.Owner = this;
             historyWindow.ShowDialog();
         }

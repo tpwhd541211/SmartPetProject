@@ -1,0 +1,28 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <POU Name="F_Scale" Id="{04059a85-74b4-4a74-a723-566c6e30a9ec}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION F_Scale : REAL
+VAR_INPUT
+    input_value  : REAL;  (* 입력 값 *)
+    input_min    : REAL;  (* 입력 범위의 최소값 *)
+    input_max    : REAL;  (* 입력 범위의 최대값 *)
+    output_min   : REAL;  (* 출력 범위의 최소값 *)
+    output_max   : REAL;  (* 출력 범위의 최대값 *)
+END_VAR
+VAR
+	scaled_value : REAL;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[(* 입력값을 출력 범위로 변환 *)
+scaled_value := ((input_value - input_min) / (input_max - input_min)) * (output_max - output_min) + output_min;
+
+f_scale := scaled_value;  (* 변환된 값 반환 *)
+]]></ST>
+    </Implementation>
+    <LineIds Name="F_Scale">
+      <LineId Id="16" Count="3" />
+      <LineId Id="7" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

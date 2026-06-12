@@ -2,11 +2,28 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF"
-        Title="반려견 상태 통계 히스토리" Height="620" Width="920"
+        Title="반려견 헬스케어 분석 통계" Height="780" Width="1050"
         WindowStartupLocation="CenterOwner"
         Background="#F8FAFC"
         Loaded="Window_Loaded">
+    
     <Window.Resources>
+        <!-- Premium Cards -->
+        <Style x:Key="GlassCard" TargetType="Border">
+            <Setter Property="Background" Value="#FFFFFF"/>
+            <Setter Property="BorderBrush" Value="#EEF2F6"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="16"/>
+            <Setter Property="Padding" Value="16,12"/>
+            <Setter Property="Margin" Value="8"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect BlurRadius="20" Direction="270" ShadowDepth="3" Opacity="0.04" Color="#0F172A"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Toggle Button Style -->
         <Style x:Key="FilterToggleButton" TargetType="RadioButton">
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="FontSize" Value="13"/>
@@ -19,8 +36,8 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
                         <Border x:Name="border" Background="{TemplateBinding Background}" 
-                                CornerRadius="20" BorderThickness="2" BorderBrush="Transparent">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                CornerRadius="15" BorderThickness="0">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsChecked" Value="True">
@@ -28,7 +45,7 @@
                                 <Setter Property="Foreground" Value="White"/>
                             </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#E0E7FF"/>
+                                <Setter TargetName="border" Property="Background" Value="#F1F5F9"/>
                             </Trigger>
                             <MultiTrigger>
                                 <MultiTrigger.Conditions>
@@ -44,80 +61,101 @@
         </Style>
     </Window.Resources>
 
-    <Grid Margin="20">
+    <Grid Margin="25">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- Title -->
-        <TextBlock Grid.Row="0" Text="📊 반려견 상태 통계" FontSize="20" FontWeight="Bold"
-                   Foreground="#0F172A" Margin="0,0,0,16"/>
+        <!-- Header (Title & Pet Selection ComboBox) -->
+        <Grid Grid.Row="0" Margin="0,0,0,15">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            
+            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                <Ellipse Width="10" Height="10" Fill="#6366F1" Margin="0,0,10,0"/>
+                <TextBlock Text="📊 반려견 바이탈 상태 통계 분석" FontSize="20" FontWeight="Bold" Foreground="#0F172A"/>
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="대상 반려견:" FontSize="13" FontWeight="SemiBold" Foreground="#475569" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <ComboBox x:Name="cbPetSelection" Width="160" Height="32" VerticalAlignment="Center" 
+                          DisplayMemberPath="Name" SelectionChanged="cbPetSelection_SelectionChanged"/>
+            </StackPanel>
+        </Grid>
 
         <!-- Filter Buttons -->
-        <Border Grid.Row="1" Background="White" CornerRadius="25" Padding="4"
-                Margin="0,0,0,16" HorizontalAlignment="Left">
-            <Border.Effect>
-                <DropShadowEffect BlurRadius="8" ShadowDepth="1" Color="#CBD5E1" Opacity="0.4"/>
-            </Border.Effect>
+        <Border Grid.Row="1" Background="White" CornerRadius="18" Padding="3"
+                Margin="0,0,0,15" HorizontalAlignment="Left" BorderBrush="#E2E8F0" BorderThickness="1">
             <StackPanel Orientation="Horizontal">
-                <RadioButton x:Name="rbDaily" Content="일간 추이" IsChecked="True"
-                             Checked="Filter_Checked" Style="{StaticResource FilterToggleButton}" Margin="0,0,4,0"/>
-                <RadioButton x:Name="rbWeekly" Content="주간 추이"
-                             Checked="Filter_Checked" Style="{StaticResource FilterToggleButton}" Margin="0,0,4,0"/>
-                <RadioButton x:Name="rbMonthly" Content="월간 추이"
+                <RadioButton x:Name="rbDaily" Content="일간 추이 (24H)" IsChecked="True"
+                             Checked="Filter_Checked" Style="{StaticResource FilterToggleButton}" Margin="0,0,2,0"/>
+                <RadioButton x:Name="rbWeekly" Content="주간 추이 (7일)"
+                             Checked="Filter_Checked" Style="{StaticResource FilterToggleButton}" Margin="0,0,2,0"/>
+                <RadioButton x:Name="rbMonthly" Content="월간 추이 (30일)"
                              Checked="Filter_Checked" Style="{StaticResource FilterToggleButton}"/>
             </StackPanel>
         </Border>
 
-        <!-- Charts -->
+        <!-- Charts (2x2 Grid Layout) -->
         <Grid Grid.Row="2">
             <Grid.RowDefinitions>
-                <RowDefinition Height="1*"/>
-                <RowDefinition Height="1*"/>
-                <RowDefinition Height="1*"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
 
-            <Border Grid.Row="0" Background="White" CornerRadius="12" Margin="0,0,0,8" Padding="10,6">
-                <Border.Effect>
-                    <DropShadowEffect BlurRadius="8" ShadowDepth="1" Color="#CBD5E1" Opacity="0.3"/>
-                </Border.Effect>
+            <!-- 1. 피부 온도 (℃) -->
+            <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource GlassCard}">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
-                    <TextBlock Text="🌡️ 온도 / 습도" FontWeight="SemiBold" Foreground="#475569" Margin="0,0,0,4"/>
-                    <lvc:CartesianChart Grid.Row="1" Series="{Binding TempHumidSeries}" XAxes="{Binding XAxes}" LegendPosition="Right"/>
+                    <TextBlock Text="🌡️ 피부 온도 (℃)" FontSize="13" FontWeight="Bold" Foreground="#475569" Margin="5,0,0,8"/>
+                    <lvc:CartesianChart Grid.Row="1" Series="{Binding TempSeries}" XAxes="{Binding XAxesTemp}" YAxes="{Binding YAxesTemp}"/>
                 </Grid>
             </Border>
 
-            <Border Grid.Row="1" Background="White" CornerRadius="12" Margin="0,0,0,8" Padding="10,6">
-                <Border.Effect>
-                    <DropShadowEffect BlurRadius="8" ShadowDepth="1" Color="#CBD5E1" Opacity="0.3"/>
-                </Border.Effect>
+            <!-- 2. 주변 습도 (%) -->
+            <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource GlassCard}">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
-                    <TextBlock Text="💨 압력 (Pa)" FontWeight="SemiBold" Foreground="#475569" Margin="0,0,0,4"/>
-                    <lvc:CartesianChart Grid.Row="1" Series="{Binding PressureSeries}" XAxes="{Binding XAxes}" LegendPosition="Right"/>
+                    <TextBlock Text="💧 주변 습도 (%)" FontSize="13" FontWeight="Bold" Foreground="#475569" Margin="5,0,0,8"/>
+                    <lvc:CartesianChart Grid.Row="1" Series="{Binding HumidSeries}" XAxes="{Binding XAxesHumid}" YAxes="{Binding YAxesHumid}"/>
                 </Grid>
             </Border>
 
-            <Border Grid.Row="2" Background="White" CornerRadius="12" Padding="10,6">
-                <Border.Effect>
-                    <DropShadowEffect BlurRadius="8" ShadowDepth="1" Color="#CBD5E1" Opacity="0.3"/>
-                </Border.Effect>
+            <!-- 3. 목줄 압력 (Pa) -->
+            <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource GlassCard}">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
-                    <TextBlock Text="📳 진동 (Hz)" FontWeight="SemiBold" Foreground="#475569" Margin="0,0,0,4"/>
-                    <lvc:CartesianChart Grid.Row="1" Series="{Binding VibrationSeries}" XAxes="{Binding XAxes}" LegendPosition="Right"/>
+                    <TextBlock Text="🎗️ 목줄 압박 상태 (Pa)" FontSize="13" FontWeight="Bold" Foreground="#475569" Margin="5,0,0,8"/>
+                    <lvc:CartesianChart Grid.Row="1" Series="{Binding PressureSeries}" XAxes="{Binding XAxesPressure}" YAxes="{Binding YAxesPressure}"/>
+                </Grid>
+            </Border>
+
+            <!-- 4. 개의 떨림 (Hz) -->
+            <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource GlassCard}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="📳 개의 떨림 / 진동 (Hz)" FontSize="13" FontWeight="Bold" Foreground="#475569" Margin="5,0,0,8"/>
+                    <lvc:CartesianChart Grid.Row="1" Series="{Binding VibrationSeries}" XAxes="{Binding XAxesVibration}" YAxes="{Binding YAxesVibration}"/>
                 </Grid>
             </Border>
         </Grid>

@@ -1,0 +1,26 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.14">
+  <DUT Name="ST_DigitalOutput" Id="{de825efb-c28d-406f-abe0-f4cb9ef5efd4}">
+    <Declaration><![CDATA[TYPE ST_DigitalOutput :
+STRUCT
+	Lamp1			:	BIT;
+	Lamp2			:	BIT;
+	Lamp3			:	BIT;
+	Lamp4			:	BIT;
+	Reserve5		:	BIT;
+	Reserve6		:	BIT;
+	Reserve7		:	BIT;
+	Reserve8		:	BIT;
+	Reserve9		:	BIT;
+	Reserve10		:	BIT;
+	Reserve11		:	BIT;
+	Reserve12		:	BIT;
+	Reserve13		:	BIT;
+	Reserve14		:	BIT;
+	Reserve15		:	BIT;
+	Reserve16		:	BIT;
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

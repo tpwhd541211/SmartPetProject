@@ -1,0 +1,15 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.14">
+  <GVL Name="GVL" Id="{dc6be9e5-c14b-4a98-96c3-f6d0207da191}">
+    <Declaration><![CDATA[//{attribute 'qualified_only'}
+VAR_GLOBAL
+	NX_ID5342 	AT%I* : ST_DigitalInput;	(* 디지털 입력 구조체 *)
+	NX_OD5121 	AT%Q* : ST_DigitalOutput;   (* 디지털 출력 구조체 *)
+	                                                        	
+	NX_AD4203	AT%I* : ST_AnalogInput;    	(* 아날로그 입력 배열 *)
+	NX_DA3605	AT%Q* : ST_AanalogOutput;   (* 아날로그 출력 배열 *)
+END_VAR
+
+ ]]></Declaration>
+  </GVL>
+</TcPlcObject>

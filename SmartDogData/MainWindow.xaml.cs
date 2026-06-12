@@ -16,6 +16,18 @@ using TwinCAT.Ads;
 
 namespace SmartDogData
 {
+    public class SimDevice
+    {
+        [JsonPropertyName("id")]
+        public long Id { get; set; }
+
+        [JsonPropertyName("serial_number")]
+        public string SerialNumber { get; set; } = string.Empty;
+
+        [JsonPropertyName("status")]
+        public string Status { get; set; } = string.Empty;
+    }
+
     public class DogStateData
     {
         [JsonPropertyName("pressure")]
@@ -92,6 +104,7 @@ namespace SmartDogData
 
         private bool _prevLamp0 = false;
         private bool _wasPressed = false;
+        private bool _detachedAfterPress = false; // 압박 감지 후 목줄 탈착 이력 추적용
         private string _prevLoggedStatus = "미착용";
         private bool _fiberActive = true;
         private bool _proximityActive = true;
@@ -113,6 +126,8 @@ namespace SmartDogData
         private int _vibeMaxThreshold = 4000;
         private int _pressMaxThreshold = 2000;
 
+        private long _selectedDeviceId = 1;
+
         public MainWindow()
         {
             InitializeComponent();
@@ -127,12 +142,87 @@ namespace SmartDogData
             _historyTimer.Interval = TimeSpan.FromMinutes(10); // 10분에 한 번 저장
             _historyTimer.Tick += HistoryTimer_Tick;
 
-            ConnectSupabaseWebSocket();
+            _ = LoadDevicesAsync();
 
             // 기본적으로 시뮬레이터 모드로 타이머를 시작하여 실시간 값을 표시하고 송신합니다.
             SetTextBoxesReadOnly(false);
             _plcTimer.Start();
             _historyTimer.Start();
+        }
+
+        private async Task LoadDevicesAsync()
+        {
+            try
+            {
+                string requestUrl = $"{SupabaseUrl}/rest/v1/devices?select=*";
+                using (var request = new HttpRequestMessage(HttpMethod.Get, requestUrl))
+                {
+                    request.Headers.Add("apikey", SupabaseKey);
+                    request.Headers.Add("Authorization", $"Bearer {SupabaseKey}");
+
+                    var response = await _httpClient.SendAsync(request);
+                    if (response.IsSuccessStatusCode)
+                    {
+                        string json = await response.Content.ReadAsStringAsync();
+                        var devices = JsonSerializer.Deserialize<System.Collections.Generic.List<SimDevice>>(json);
+                        Dispatcher.Invoke(() =>
+                        {
+                            cbDeviceSelection.ItemsSource = devices;
+                            if (devices != null && devices.Count > 0)
+                            {
+                                cbDeviceSelection.SelectedIndex = 0;
+                            }
+                        });
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"LoadDevicesAsync Error: {ex.Message}");
+            }
+        }
+
+        private void cbDeviceSelection_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+        {
+            if (cbDeviceSelection.SelectedItem is SimDevice selectedDev)
+            {
+                _selectedDeviceId = selectedDev.Id;
+
+                if (_isWsConnected)
+                {
+                    _ = ReconnectWsForDeviceAsync(_selectedDeviceId);
+                }
+                else
+                {
+                    ConnectSupabaseWebSocket(_selectedDeviceId);
+                }
+            }
+        }
+
+        private async Task ReconnectWsForDeviceAsync(long deviceId)
+        {
+            if (_webSocket != null)
+            {
+                if (_webSocket.State == WebSocketState.Open)
+                {
+                    try
+                    {
+                        await _webSocket.CloseAsync(WebSocketCloseStatus.NormalClosure, "Switching Device", CancellationToken.None);
+                    }
+                    catch { }
+                }
+                _wsCts?.Cancel();
+                _webSocket.Dispose();
+                _webSocket = null;
+            }
+            _isWsConnected = false;
+            Dispatcher.Invoke(() =>
+            {
+                txtSupabaseStatus.Text = "Supabase: Reconnecting...";
+                txtSupabaseStatus.Foreground = _inactiveBrush;
+            });
+
+            ConnectSupabaseWebSocket(deviceId);
         }
 
         private void SetTextBoxesReadOnly(bool readOnly)
@@ -171,7 +261,7 @@ namespace SmartDogData
                     short tempRaw = BitConverter.ToInt16(analogBytes, 4);
                     short humidRaw = BitConverter.ToInt16(analogBytes, 6);
 
-                    temperature = (tempRaw + 2970) * 0.0061 - 20;
+                    temperature = (tempRaw + 2970) * 0.0061 - 21.5;
                     humidity = (humidRaw + 2700) * 0.0073;
                     rawPressure = pressureRaw;
                     rawVibration = vibrationRaw;
@@ -313,7 +403,6 @@ namespace SmartDogData
                 _state.AcActive = false;
                 _state.HeaterActive = false;
                 _state.FeederActive = false;
-                _wasPressed = false;
 
                 if (!_isPlcConnected)
                 {
@@ -336,6 +425,11 @@ namespace SmartDogData
                     _state.HeaterActive = false;
                     _state.FeederActive = false;
 
+                    if (_wasPressed)
+                    {
+                        _detachedAfterPress = true; // 압박 감지 후 탈착 발생 기록
+                    }
+
                     if (!_isPlcConnected)
                     {
                         _state.Temperature = 22.0;
@@ -351,12 +445,24 @@ namespace SmartDogData
                         _state.DogStatus = "정상";
                     }
 
-                    if (!_prevLamp0 && _state.Lamp0 && _wasPressed)
+                    // 1. 탈착 후 재착용 시 압력이 정상 수치이면 압박 이벤트 해소
+                    if (_wasPressed && _detachedAfterPress && rawPressure < _pressMaxThreshold)
+                    {
+                        _state.Pressure = rawPressure;
+                        _state.Lamp3 = false;
+                        _wasPressed = false;
+                        _detachedAfterPress = false;
+                        _state.DogStatus = "정상";
+                        await InsertEventLogAsync("이벤트해소", "압박", "정상", rawPressure, _state.Vibration, _state.Temperature);
+                    }
+                    // 2. 전원 토글(OFF -> ON) 시 압박 이벤트 해소
+                    else if (!_prevLamp0 && _state.Lamp0 && _wasPressed)
                     {
                         _state.Pressure = 500;
                         rawPressure = 500;
                         _state.Lamp3 = false;
                         _wasPressed = false;
+                        _detachedAfterPress = false;
                         await InsertEventLogAsync("이벤트해소", "압박", "정상", rawPressure, _state.Vibration, _state.Temperature);
                     }
 
@@ -593,7 +699,7 @@ namespace SmartDogData
             }
         }
 
-        private async void ConnectSupabaseWebSocket()
+        private async void ConnectSupabaseWebSocket(long deviceId)
         {
             string wsUrl = SupabaseUrl.Replace("https://", "wss://") + "/realtime/v1/websocket?apikey=" + SupabaseKey;
             _webSocket = new ClientWebSocket();
@@ -607,7 +713,7 @@ namespace SmartDogData
                 txtSupabaseStatus.Foreground = _active1Brush;
 
                 await SendWsMessageAsync("phoenix", "phx_join", new { });
-                await SendWsMessageAsync("realtime:pet-collar-channel", "phx_join", new { config = new { broadcast = new { self = true } } });
+                await SendWsMessageAsync($"realtime:device-{deviceId}", "phx_join", new { config = new { broadcast = new { self = true } } });
 
                 _ = ReceiveWsLoopAsync();
                 _ = HeartbeatLoopAsync();
@@ -643,12 +749,19 @@ namespace SmartDogData
             }
             catch
             {
+                if (_wsCts != null && _wsCts.IsCancellationRequested)
+                {
+                    return; // 재접속 없이 스레드 정상 종료
+                }
+
                 _isWsConnected = false;
                 Dispatcher.Invoke(() =>
                 {
                     txtSupabaseStatus.Text = "Supabase: WS Disconnected";
                     txtSupabaseStatus.Foreground = _inactiveBrush;
                 });
+                await Task.Delay(5000);
+                ConnectSupabaseWebSocket(_selectedDeviceId);
             }
         }
 
@@ -722,7 +835,7 @@ namespace SmartDogData
 
                     var payload = new
                     {
-                        device_id = 1,
+                        device_id = _selectedDeviceId,
                         temperature = temp,
                         humidity = humid,
                         vibration = vibe,
@@ -781,7 +894,7 @@ namespace SmartDogData
                     @event = "sensor_data",
                     payload = _state
                 };
-                await SendWsMessageAsync("realtime:pet-collar-channel", "broadcast", payload);
+                await SendWsMessageAsync($"realtime:device-{_selectedDeviceId}", "broadcast", payload);
             }
             catch (Exception ex)
             {
@@ -789,7 +902,7 @@ namespace SmartDogData
             }
         }
 
-        /// <summary>collar_state 테이블 (id=1 행)에 전원 상태를 UPSERT합니다.</summary>
+        /// <summary>collar_state 테이블 (id=선택된장비ID 행)에 전원 상태를 UPSERT합니다.</summary>
         private async Task SaveCollarPowerToDbAsync(bool powerOn)
         {
             try
@@ -803,7 +916,7 @@ namespace SmartDogData
 
                     var payload = new
                     {
-                        id = 1,
+                        id = _selectedDeviceId,
                         collar_power = powerOn,
                         updated_at = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ")
                     };
@@ -842,7 +955,7 @@ namespace SmartDogData
 
                     var payload = new
                     {
-                        id = 1,
+                        id = _selectedDeviceId,
                         wearing_status = isWearing,
                         updated_at = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ")
                     };
@@ -881,6 +994,7 @@ namespace SmartDogData
 
                     var payload = new
                     {
+                        device_id = _selectedDeviceId,
                         event_name = eventName,
                         status_from = fromState,
                         status_to = toState,
@@ -965,7 +1079,7 @@ namespace SmartDogData
         {
             try
             {
-                string requestUrl = $"{SupabaseUrl}/rest/v1/simulation_triggers?id=eq.1";
+                string requestUrl = $"{SupabaseUrl}/rest/v1/simulation_triggers?id=eq.{_selectedDeviceId}";
                 using (var request = new HttpRequestMessage(HttpMethod.Patch, requestUrl))
                 {
                     request.Headers.Add("apikey", SupabaseKey);
@@ -1007,7 +1121,7 @@ namespace SmartDogData
         {
             try
             {
-                string requestUrl = $"{SupabaseUrl}/rest/v1/simulation_triggers?id=eq.1&select=force_hot_event,force_cold_event,force_hungry_event";
+                string requestUrl = $"{SupabaseUrl}/rest/v1/simulation_triggers?id=eq.{_selectedDeviceId}&select=force_hot_event,force_cold_event,force_hungry_event";
                 using (var request = new HttpRequestMessage(HttpMethod.Get, requestUrl))
                 {
                     request.Headers.Add("apikey", SupabaseKey);
@@ -1039,7 +1153,7 @@ namespace SmartDogData
                 }
 
                 // 어드민 설정도 함께 가져오기
-                string settingsUrl = $"{SupabaseUrl}/rest/v1/admin_settings?id=eq.1&select=*";
+                string settingsUrl = $"{SupabaseUrl}/rest/v1/admin_settings?id=eq.{_selectedDeviceId}&select=*";
                 using (var request = new HttpRequestMessage(HttpMethod.Get, settingsUrl))
                 {
                     request.Headers.Add("apikey", SupabaseKey);
@@ -1082,6 +1196,11 @@ namespace SmartDogData
             if (_isPlcConnected) return;
             _proximityActive = !_proximityActive;
             await ProcessPlcDataAsync();
+        }
+
+        private async void btnRefreshDevices_Click(object sender, RoutedEventArgs e)
+        {
+            await LoadDevicesAsync();
         }
     }
 }

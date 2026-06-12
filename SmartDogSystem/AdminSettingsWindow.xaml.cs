@@ -5,15 +5,18 @@ namespace SmartDogSystem
 {
     public partial class AdminSettingsWindow : Window
     {
-        public AdminSettingsWindow()
+        private long _deviceId;
+
+        public AdminSettingsWindow(long deviceId)
         {
             InitializeComponent();
+            _deviceId = deviceId;
             Loaded += AdminSettingsWindow_Loaded;
         }
 
         private async void AdminSettingsWindow_Loaded(object sender, RoutedEventArgs e)
         {
-            var settings = await SupabaseService.GetAdminSettingsAsync();
+            var settings = await SupabaseService.GetAdminSettingsAsync(_deviceId);
             if (settings != null)
             {
                 txtTempHot.Text = settings.TempHot.ToString("F1");
@@ -35,7 +38,7 @@ namespace SmartDogSystem
                 double.TryParse(txtPressMax.Text, out double press))
             {
                 btnSave.IsEnabled = false;
-                bool success = await SupabaseService.UpdateAdminSettingsAsync(hot, cold, vibe, press);
+                bool success = await SupabaseService.UpdateAdminSettingsAsync(_deviceId, hot, cold, vibe, press);
                 if (success)
                 {
                     MessageBox.Show("설정이 저장되었습니다.", "성공", MessageBoxButton.OK, MessageBoxImage.Information);

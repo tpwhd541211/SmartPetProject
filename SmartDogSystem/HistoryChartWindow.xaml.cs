@@ -1,9 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Controls;
 using LiveChartsCore;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Painting;
@@ -12,119 +15,296 @@ using SkiaSharp;
 
 namespace SmartDogSystem
 {
-    public partial class HistoryChartWindow : Window
+    public partial class HistoryChartWindow : Window, INotifyPropertyChanged
     {
-        public ObservableCollection<ISeries> TempHumidSeries { get; set; } = new ObservableCollection<ISeries>();
+        public ObservableCollection<ISeries> TempSeries { get; set; } = new ObservableCollection<ISeries>();
+        public ObservableCollection<ISeries> HumidSeries { get; set; } = new ObservableCollection<ISeries>();
         public ObservableCollection<ISeries> PressureSeries { get; set; } = new ObservableCollection<ISeries>();
         public ObservableCollection<ISeries> VibrationSeries { get; set; } = new ObservableCollection<ISeries>();
-        public Axis[] XAxes { get; set; } = new Axis[] { new Axis { LabelsRotation = 15 } };
 
-        public HistoryChartWindow()
+        private Axis[] _xAxesTemp;
+        private Axis[] _xAxesHumid;
+        private Axis[] _xAxesPressure;
+        private Axis[] _xAxesVibration;
+
+        public Axis[] XAxesTemp
+        {
+            get => _xAxesTemp;
+            set { _xAxesTemp = value; OnPropertyChanged(); }
+        }
+
+        public Axis[] XAxesHumid
+        {
+            get => _xAxesHumid;
+            set { _xAxesHumid = value; OnPropertyChanged(); }
+        }
+
+        public Axis[] XAxesPressure
+        {
+            get => _xAxesPressure;
+            set { _xAxesPressure = value; OnPropertyChanged(); }
+        }
+
+        public Axis[] XAxesVibration
+        {
+            get => _xAxesVibration;
+            set { _xAxesVibration = value; OnPropertyChanged(); }
+        }
+
+        private Axis[] _yAxesTemp;
+        private Axis[] _yAxesHumid;
+        private Axis[] _yAxesPressure;
+        private Axis[] _yAxesVibration;
+
+        public Axis[] YAxesTemp
+        {
+            get => _yAxesTemp;
+            set { _yAxesTemp = value; OnPropertyChanged(); }
+        }
+
+        public Axis[] YAxesHumid
+        {
+            get => _yAxesHumid;
+            set { _yAxesHumid = value; OnPropertyChanged(); }
+        }
+
+        public Axis[] YAxesPressure
+        {
+            get => _yAxesPressure;
+            set { _yAxesPressure = value; OnPropertyChanged(); }
+        }
+
+        public Axis[] YAxesVibration
+        {
+            get => _yAxesVibration;
+            set { _yAxesVibration = value; OnPropertyChanged(); }
+        }
+
+        private readonly string _ownerId;
+        private readonly long _initialPetId;
+        private long _deviceId = 0;
+        private bool _isInitialized = false;
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        protected void OnPropertyChanged([CallerMemberName] string? propertyName = null)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
+
+        public HistoryChartWindow(string ownerId, long initialPetId)
         {
             InitializeComponent();
+            _ownerId = ownerId;
+            _initialPetId = initialPetId;
+            
+            // 프리미엄 축 디자인을 위한 공통 페인트 선언
+            var textPaint = new SolidColorPaint(SKColor.Parse("#475569"));
+            var separatorPaint = new SolidColorPaint(SKColor.Parse("#F1F5F9")) { StrokeThickness = 1 };
+
+            // X축 초기 세팅
+            _xAxesTemp = new Axis[] { new Axis { LabelsRotation = 15, LabelsPaint = textPaint, SeparatorsPaint = separatorPaint } };
+            _xAxesHumid = new Axis[] { new Axis { LabelsRotation = 15, LabelsPaint = textPaint, SeparatorsPaint = separatorPaint } };
+            _xAxesPressure = new Axis[] { new Axis { LabelsRotation = 15, LabelsPaint = textPaint, SeparatorsPaint = separatorPaint } };
+            _xAxesVibration = new Axis[] { new Axis { LabelsRotation = 15, LabelsPaint = textPaint, SeparatorsPaint = separatorPaint } };
+
+            // Y축 범위 수동 조절 설정 (피부 온도는 10~45℃, 습도는 0~100%, 압력은 0~5000Pa, 진동은 0~5000Hz)
+            _yAxesTemp = new Axis[] { new Axis { MinLimit = 10, MaxLimit = 45, LabelsPaint = textPaint, SeparatorsPaint = separatorPaint } };
+            _yAxesHumid = new Axis[] { new Axis { MinLimit = 0, MaxLimit = 100, LabelsPaint = textPaint, SeparatorsPaint = separatorPaint } };
+            _yAxesPressure = new Axis[] { new Axis { MinLimit = 0, MaxLimit = 5000, LabelsPaint = textPaint, SeparatorsPaint = separatorPaint } };
+            _yAxesVibration = new Axis[] { new Axis { MinLimit = 0, MaxLimit = 5000, LabelsPaint = textPaint, SeparatorsPaint = separatorPaint } };
+
             DataContext = this;
         }
 
         private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
-            await LoadDataAsync(1); // 기본 1일치
+            await LoadPetsAsync();
+            _isInitialized = true;
+            await RefreshActivePetDataAsync();
+        }
+
+        private async Task LoadPetsAsync()
+        {
+            try
+            {
+                var pets = await SupabaseService.GetPetsByOwnerAsync(_ownerId);
+                if (pets != null && pets.Any())
+                {
+                    cbPetSelection.ItemsSource = pets;
+                    
+                    // 초기 진입 시 요청받은 펫을 ComboBox에서 선택 처리
+                    var selectTarget = pets.FirstOrDefault(p => p.Id == _initialPetId);
+                    if (selectTarget != null)
+                    {
+                        cbPetSelection.SelectedItem = selectTarget;
+                    }
+                    else
+                    {
+                        cbPetSelection.SelectedIndex = 0;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"반려견 리스트 로드 중 오류: {ex.Message}", "오류", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private async void cbPetSelection_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (!_isInitialized) return;
+            await RefreshActivePetDataAsync();
         }
 
         private async void Filter_Checked(object sender, RoutedEventArgs e)
         {
-            if (!IsLoaded) return;
+            if (!_isInitialized) return;
+            await RefreshActivePetDataAsync();
+        }
 
-            if (rbDaily.IsChecked == true)
-                await LoadDataAsync(1);
-            else if (rbWeekly.IsChecked == true)
-                await LoadDataAsync(7);
-            else if (rbMonthly.IsChecked == true)
-                await LoadDataAsync(30);
+        private async Task RefreshActivePetDataAsync()
+        {
+            if (cbPetSelection.SelectedItem is Pet selectedPet)
+            {
+                var device = await SupabaseService.GetActiveDeviceForPetAsync(selectedPet.Id);
+                if (device != null)
+                {
+                    _deviceId = device.Id;
+                    int days = 1;
+                    if (rbDaily.IsChecked == true) days = 1;
+                    else if (rbWeekly.IsChecked == true) days = 7;
+                    else if (rbMonthly.IsChecked == true) days = 30;
+
+                    await LoadDataAsync(days);
+                }
+                else
+                {
+                    _deviceId = 0;
+                    ClearAllSeries();
+                    MessageBox.Show($"'{selectedPet.Name}' 반려견에게 연동된 장비가 존재하지 않습니다.", "알림", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+            }
+        }
+
+        private void ClearAllSeries()
+        {
+            TempSeries.Clear();
+            HumidSeries.Clear();
+            PressureSeries.Clear();
+            VibrationSeries.Clear();
+
+            // X축 배열을 새로 인스턴스화하여 갱신 알림 전송 (바인딩 갱신)
+            var textPaint = new SolidColorPaint(SKColor.Parse("#475569"));
+            var separatorPaint = new SolidColorPaint(SKColor.Parse("#F1F5F9")) { StrokeThickness = 1 };
+
+            XAxesTemp = new Axis[] { new Axis { LabelsRotation = 15, Labels = null, LabelsPaint = textPaint, SeparatorsPaint = separatorPaint } };
+            XAxesHumid = new Axis[] { new Axis { LabelsRotation = 15, Labels = null, LabelsPaint = textPaint, SeparatorsPaint = separatorPaint } };
+            XAxesPressure = new Axis[] { new Axis { LabelsRotation = 15, Labels = null, LabelsPaint = textPaint, SeparatorsPaint = separatorPaint } };
+            XAxesVibration = new Axis[] { new Axis { LabelsRotation = 15, Labels = null, LabelsPaint = textPaint, SeparatorsPaint = separatorPaint } };
         }
 
         private async Task LoadDataAsync(int days)
         {
-            var historyData = await SupabaseService.GetSensorHistoryAsync(days);
+            if (_deviceId <= 0) return;
+
+            var historyData = await SupabaseService.GetSensorHistoryAsync(_deviceId, days);
             
-            // 데이터가 없어도 기본 빈 차트 표시
-            var tempPoints = new List<DateTimePoint>();
-            var humidPoints = new List<DateTimePoint>();
-            var pressPoints = new List<DateTimePoint>();
-            var vibePoints = new List<DateTimePoint>();
+            var labels = new List<string>();
+            var tempValues = new List<double>();
+            var humidValues = new List<double>();
+            var pressValues = new List<double>();
+            var vibeValues = new List<double>();
+
+            string fmt = days <= 1 ? "HH:mm" : "MM/dd HH:mm";
 
             if (historyData != null && historyData.Any())
             {
                 foreach (var data in historyData.OrderBy(x => x.CreatedAt))
                 {
-                    tempPoints.Add(new DateTimePoint(data.CreatedAt, data.Temperature));
-                    humidPoints.Add(new DateTimePoint(data.CreatedAt, data.Humidity));
-                    pressPoints.Add(new DateTimePoint(data.CreatedAt, data.Pressure));
-                    vibePoints.Add(new DateTimePoint(data.CreatedAt, data.Vibration));
+                    DateTime localTime = data.CreatedAt.ToLocalTime();
+                    labels.Add(localTime.ToString(fmt));
+                    tempValues.Add(data.Temperature);
+                    humidValues.Add(data.Humidity);
+                    pressValues.Add(data.Pressure);
+                    vibeValues.Add(data.Vibration);
                 }
             }
             else
             {
-                // 데이터가 없을 때 더미 값 (UI 테스트용)
-                tempPoints.Add(new DateTimePoint(DateTime.Now, 0));
-                humidPoints.Add(new DateTimePoint(DateTime.Now, 0));
-                pressPoints.Add(new DateTimePoint(DateTime.Now, 0));
-                vibePoints.Add(new DateTimePoint(DateTime.Now, 0));
+                // 데이터가 없을 때 더미 값 (가시적 UI 확보용)
+                labels.Add(DateTime.Now.ToString(fmt));
+                tempValues.Add(36.5);
+                humidValues.Add(0);
+                pressValues.Add(0);
+                vibeValues.Add(0);
             }
 
-            TempHumidSeries.Clear();
-            TempHumidSeries.Add(new LineSeries<DateTimePoint>
+            var textPaint = new SolidColorPaint(SKColor.Parse("#475569"));
+            var separatorPaint = new SolidColorPaint(SKColor.Parse("#F1F5F9")) { StrokeThickness = 1 };
+
+            // ⚠️ 핵심 솔루션: Axis 배열 자체를 매번 새로 인스턴스화하여 대입 ➡️ OnPropertyChanged() 유발
+            // 이를 통해 CartesianChart가 X축 바인딩 데이터 교체를 감지하여 잔상이 남지 않고 온전히 다시 그립니다.
+            XAxesTemp = new Axis[] { new Axis { Labels = labels, LabelsRotation = 15, LabelsPaint = textPaint, SeparatorsPaint = separatorPaint } };
+            XAxesHumid = new Axis[] { new Axis { Labels = labels, LabelsRotation = 15, LabelsPaint = textPaint, SeparatorsPaint = separatorPaint } };
+            XAxesPressure = new Axis[] { new Axis { Labels = labels, LabelsRotation = 15, LabelsPaint = textPaint, SeparatorsPaint = separatorPaint } };
+            XAxesVibration = new Axis[] { new Axis { Labels = labels, LabelsRotation = 15, LabelsPaint = textPaint, SeparatorsPaint = separatorPaint } };
+
+            // 1. 피부 온도 (℃)
+            TempSeries.Clear();
+            TempSeries.Add(new LineSeries<double>
             {
-                Name = "온도(℃)",
-                Values = tempPoints,
-                GeometrySize = 4,
-                LineSmoothness = 0.5,
-                Stroke = new SolidColorPaint(SKColors.Orange, 2)
-            });
-            TempHumidSeries.Add(new LineSeries<DateTimePoint>
-            {
-                Name = "습도(%)",
-                Values = humidPoints,
-                GeometrySize = 4,
-                LineSmoothness = 0.5,
-                Stroke = new SolidColorPaint(SKColors.SkyBlue, 2)
+                Name = "피부 온도",
+                Values = tempValues,
+                GeometrySize = 5,
+                LineSmoothness = 0.4,
+                Stroke = new SolidColorPaint(SKColor.Parse("#F59E0B"), 3),
+                Fill = new SolidColorPaint(SKColor.Parse("#40FEF3C7")),
+                GeometryFill = new SolidColorPaint(SKColor.Parse("#F59E0B")),
+                GeometryStroke = new SolidColorPaint(SKColors.White, 2)
             });
 
+            // 2. 주변 습도 (%)
+            HumidSeries.Clear();
+            HumidSeries.Add(new LineSeries<double>
+            {
+                Name = "주변 습도",
+                Values = humidValues,
+                GeometrySize = 5,
+                LineSmoothness = 0.4,
+                Stroke = new SolidColorPaint(SKColor.Parse("#0EA5E9"), 3),
+                Fill = new SolidColorPaint(SKColor.Parse("#40E0F2FE")),
+                GeometryFill = new SolidColorPaint(SKColor.Parse("#0EA5E9")),
+                GeometryStroke = new SolidColorPaint(SKColors.White, 2)
+            });
+
+            // 3. 목줄 압력 (Pa)
             PressureSeries.Clear();
-            PressureSeries.Add(new LineSeries<DateTimePoint>
+            PressureSeries.Add(new LineSeries<double>
             {
-                Name = "압력(Pa)",
-                Values = pressPoints,
-                GeometrySize = 4,
-                LineSmoothness = 0.5,
-                Stroke = new SolidColorPaint(SKColors.Purple, 2)
+                Name = "목줄 압력",
+                Values = pressValues,
+                GeometrySize = 5,
+                LineSmoothness = 0.4,
+                Stroke = new SolidColorPaint(SKColor.Parse("#8B5CF6"), 3),
+                Fill = new SolidColorPaint(SKColor.Parse("#40F5F3FF")),
+                GeometryFill = new SolidColorPaint(SKColor.Parse("#8B5CF6")),
+                GeometryStroke = new SolidColorPaint(SKColors.White, 2)
             });
 
+            // 4. 개의 떨림 (진동, Hz)
             VibrationSeries.Clear();
-            VibrationSeries.Add(new LineSeries<DateTimePoint>
+            VibrationSeries.Add(new LineSeries<double>
             {
-                Name = "진동(Hz)",
-                Values = vibePoints,
-                GeometrySize = 4,
-                LineSmoothness = 0.5,
-                Stroke = new SolidColorPaint(SKColors.LimeGreen, 2)
+                Name = "진동 세기",
+                Values = vibeValues,
+                GeometrySize = 5,
+                LineSmoothness = 0.4,
+                Stroke = new SolidColorPaint(SKColor.Parse("#10B981"), 3),
+                Fill = new SolidColorPaint(SKColor.Parse("#40D1FAE5")),
+                GeometryFill = new SolidColorPaint(SKColor.Parse("#10B981")),
+                GeometryStroke = new SolidColorPaint(SKColors.White, 2)
             });
-
-            // X축 레이블 포맷 (범위 이탈 방지)
-            string fmt = days <= 1 ? "HH:mm" : "MM/dd HH:mm";
-            XAxes[0].Labeler = value =>
-            {
-                try
-                {
-                    long ticks = (long)value;
-                    if (ticks < DateTime.MinValue.Ticks || ticks > DateTime.MaxValue.Ticks)
-                        return "";
-                    return new DateTime(ticks).ToString(fmt);
-                }
-                catch
-                {
-                    return "";
-                }
-            };
         }
     }
 }

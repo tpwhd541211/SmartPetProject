@@ -1,0 +1,1845 @@
+<?xml version="1.0"?>
+<TcSmProject xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.beckhoff.com/schemas/2012/07/TcSmProject" TcSmVersion="1.0" TcVersion="3.1.4024.64">
+	<DataTypes>
+		<DataType>
+			<Name GUID="{96DDB427-A62F-1F66-580B-2EFC0FE4683E}" AutoDeleteType="true">ST_DigitalInput</Name>
+			<BitSize>16</BitSize>
+			<SubItem>
+				<Name>Button1</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>0</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Button2</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>1</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Button3</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>2</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Button4</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>3</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Optical_Sensor</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>4</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Inductive_Sensor</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>5</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Reserve7</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>6</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Reserve8</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>7</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Reserve9</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>8</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Reserve10</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>9</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Reserve11</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>10</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Reserve12</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>11</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Reserve13</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>12</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Reserve14</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>13</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Reserve15</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>14</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Reserve16</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>15</BitOffs>
+			</SubItem>
+		</DataType>
+		<DataType>
+			<Name GUID="{D1AE2DF6-249B-06F0-D9B9-1D01DD0040CE}" AutoDeleteType="true">ST_AnalogInput</Name>
+			<BitSize>128</BitSize>
+			<SubItem>
+				<Name>Pressure_Sensor</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000006}">INT</Type>
+				<BitSize>16</BitSize>
+				<BitOffs>0</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Vibration_Sensor</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000006}">INT</Type>
+				<BitSize>16</BitSize>
+				<BitOffs>16</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Temperature_Sensor</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000006}">INT</Type>
+				<BitSize>16</BitSize>
+				<BitOffs>32</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Humidity_Sensor</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000006}">INT</Type>
+				<BitSize>16</BitSize>
+				<BitOffs>48</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Reserve4</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000006}">INT</Type>
+				<BitSize>16</BitSize>
+				<BitOffs>64</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Reserve5</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000006}">INT</Type>
+				<BitSize>16</BitSize>
+				<BitOffs>80</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Reserve6</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000006}">INT</Type>
+				<BitSize>16</BitSize>
+				<BitOffs>96</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Reserve7</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000006}">INT</Type>
+				<BitSize>16</BitSize>
+				<BitOffs>112</BitOffs>
+			</SubItem>
+		</DataType>
+		<DataType>
+			<Name GUID="{8C07A1F7-4628-8306-95B9-2380503E631A}" AutoDeleteType="true">ST_DigitalOutput</Name>
+			<BitSize>16</BitSize>
+			<SubItem>
+				<Name>Lamp1</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>0</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Lamp2</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>1</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Lamp3</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>2</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Lamp4</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>3</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Reserve5</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>4</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Reserve6</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>5</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Reserve7</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>6</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Reserve8</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>7</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Reserve9</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>8</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Reserve10</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>9</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Reserve11</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>10</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Reserve12</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>11</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Reserve13</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>12</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Reserve14</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>13</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Reserve15</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>14</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Reserve16</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000010}">BIT</Type>
+				<BitSize>1</BitSize>
+				<BitOffs>15</BitOffs>
+			</SubItem>
+		</DataType>
+		<DataType>
+			<Name GUID="{BC2F8224-57D4-00B7-59E7-0E35467ACA34}" AutoDeleteType="true">ST_AanalogOutput</Name>
+			<BitSize>64</BitSize>
+			<SubItem>
+				<Name>Voltage_Display</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000006}">INT</Type>
+				<BitSize>16</BitSize>
+				<BitOffs>0</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Reserve2</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000006}">INT</Type>
+				<BitSize>16</BitSize>
+				<BitOffs>16</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Reserve3</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000006}">INT</Type>
+				<BitSize>16</BitSize>
+				<BitOffs>32</BitOffs>
+			</SubItem>
+			<SubItem>
+				<Name>Reserve4</Name>
+				<Type GUID="{18071995-0000-0000-0000-000000000006}">INT</Type>
+				<BitSize>16</BitSize>
+				<BitOffs>48</BitOffs>
+			</SubItem>
+		</DataType>
+		<DataType>
+			<Name GUID="{18071995-0000-0000-0000-000300000010}" IecBaseType="true" AutoDeleteType="true">ARRAY [0..15] OF BYTE</Name>
+			<BitSize>128</BitSize>
+			<BaseType GUID="{18071995-0000-0000-0000-000000000001}">BYTE</BaseType>
+			<ArrayInfo>
+				<LBound>0</LBound>
+				<Elements>16</Elements>
+			</ArrayInfo>
+		</DataType>
+		<DataType>
+			<Name GUID="{18071995-0000-0000-0000-002000000008}" IecBaseType="true" AutoDeleteType="true" HideSubItems="true">ARRAY [0..0] OF BYTE</Name>
+			<BitSize>8</BitSize>
+			<BaseType GUID="{18071995-0000-0000-0000-000000000001}">BYTE</BaseType>
+			<ArrayInfo>
+				<LBound>0</LBound>
+				<Elements>1</Elements>
+			</ArrayInfo>
+		</DataType>
+	</DataTypes>
+	<ImageDatas>
+		<ImageData Id="1000">424de6000000000000007600000028000000100000000e000000010004000000000070000000130b0000130b000010000000000000000406040004fefc003c423c006c6a6c00e4e2e4003c3a3c005c5a5c007c7a7c00ff00ff000000000000000000000000000000000000000000000000000000000088400000000048888840000557704888884051055550488888400005537048888840510055504888884000005770488888405105555048888840000555504888884051005370488888400005555048888843555000004888884555500000488888455550000048888846626666664888</ImageData>
+		<ImageData Id="1001">424de6000000000000007600000028000000100000000e000000010004000000000070000000130b0000130b0000100000000000000004060400ffffff005c5a5c003c3a3c00ff00ff007c7a7c00047efc0004defc00000000000000000000000000000000000000000000000000000000000000000044000000000000044400200020002004440020002000200444002000200020044400200020002004440020002000200444002000200020044400000000000004440777011106660444077701110666044407770111066604440777011106660444077701110666044402220222022204</ImageData>
+		<ImageData Id="1002">424de6000000000000007600000028000000100000000e000000010004000000000070000000130b0000130b0000100000000000000004060400ff00ff00047efc005c5a5c003c3a3c007c7a7c000000000000000000000000000000000000000000000000000000000000000000000000000000000011110000000011111111005445001111111100555500111111110054450011111111005555001111111100544500111111110055550011111111000000001111111102222220111111110222222011111111022222201111111102222220111111110222222011111111033333301111</ImageData>
+		<ImageData Id="1003">424de6000000000000007600000028000000100000000e000000010004000000000070000000130b0000130b00001000000000000000040604007c7a7c00ff00ff003c3a3c0004defc005c5a5c000000000000000000000000000000000000000000000000000000000000000000000000000000000022220000000022222222001331002222222200111100222222220013310022222222001111002222222200133100222222220011110022222222000000002222222204444440222222220444444022222222044444402222222204444440222222220444444022222222055555502222</ImageData>
+		<ImageData Id="1004">424de6000000000000007600000028000000100000000e000000010004000000000070000000130b0000130b0000100000000000000004060400ffffff005c5a5c003c3a3c00ff00ff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000044440000000044444444002332004444444400222200444444440023320044444444002222004444444400233200444444440022220044444444000000004444444401111110444444440111111044444444011111104444444401111110444444440111111044444444022222204444</ImageData>
+		<ImageData Id="1005">424de6000000000000007600000028000000100000000e000000010004000000000070000000130b0000130b00001000000000000000040604005fb058005c5a5c003c3a3c00ff00ff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000044440000000044444444002332004444444400222200444444440023320044444444002222004444444400233200444444440022220044444444000000004444444401111110444444440111111044444444011111104444444401111110444444440111111044444444022222204444</ImageData>
+		<ImageData Id="1006">424de6000000000000007600000028000000100000000e000000010004000000000070000000130b0000130b0000100000000000000004060400e4e2e4005c5a5c000402d4003c3a3c00ff00ff007c7a7c0000000000000000000000000000000000000000000000000000000000000000000000000055550000000055555555006446005555555500666600555555550064460055555555006666005555555500644600555555550066660055555555000000005555555503333330555555550333333055555555033333305555555503333330555555550333333055555555022222205555</ImageData>
+	</ImageDatas>
+	<Project ProjectGUID="{B810C555-8D33-44AB-9A20-501991FC0FA9}" Target64Bit="true" ShowHideConfigurations="#x6">
+		<System>
+			<Settings MaxCpus="16" NonWinCpus="1">
+				<Cpu CpuId="15"/>
+			</Settings>
+			<Tasks>
+				<Task Id="3" Priority="20" CycleTime="100000" AmsPort="350" AdtTasks="true">
+					<Name>PlcTask</Name>
+				</Task>
+			</Tasks>
+		</System>
+		<Plc>
+			<Project GUID="{1D6307A3-4CDA-4FCA-AEE0-757122539AA1}" Name="Kopo_TwinCAT_PLC_Examples" PrjFilePath="Kopo_TwinCAT_PLC_Examples\Kopo_TwinCAT_PLC_Examples.plcproj" TmcFilePath="Kopo_TwinCAT_PLC_Examples\Kopo_TwinCAT_PLC_Examples.tmc" ReloadTmc="true" AmsPort="851" FileArchiveSettings="#x000e" SymbolicMapping="true">
+				<Instance Id="#x08502000" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" TmcPath="Kopo_TwinCAT_PLC_Examples\Kopo_TwinCAT_PLC_Examples.tmc" TmcHash="{C357AED0-3908-EC9F-BD09-F63C7A4DFD9F}">
+					<Name>Kopo_TwinCAT_PLC_Examples Instance</Name>
+					<CLSID ClassFactory="TcPlc30">{08500001-0000-0000-F000-000000000064}</CLSID>
+					<Vars VarGrpType="1">
+						<Name>PlcTask Inputs</Name>
+						<Var>
+							<Name>GVL.NX_ID5342</Name>
+							<Comment><![CDATA[ 디지털 입력 구조체 ]]></Comment>
+							<Type GUID="{96DDB427-A62F-1F66-580B-2EFC0FE4683E}">ST_DigitalInput</Type>
+						</Var>
+						<Var>
+							<Name>GVL.NX_AD4203</Name>
+							<Comment><![CDATA[ 아날로그 입력 배열 ]]></Comment>
+							<Type GUID="{D1AE2DF6-249B-06F0-D9B9-1D01DD0040CE}">ST_AnalogInput</Type>
+						</Var>
+					</Vars>
+					<Vars VarGrpType="2" AreaNo="1">
+						<Name>PlcTask Outputs</Name>
+						<Var>
+							<Name>GVL.NX_OD5121</Name>
+							<Comment><![CDATA[ 디지털 출력 구조체 ]]></Comment>
+							<Type GUID="{8C07A1F7-4628-8306-95B9-2380503E631A}">ST_DigitalOutput</Type>
+						</Var>
+						<Var>
+							<Name>GVL.NX_DA3605</Name>
+							<Comment><![CDATA[ 아날로그 출력 배열 ]]></Comment>
+							<Type GUID="{BC2F8224-57D4-00B7-59E7-0E35467ACA34}">ST_AanalogOutput</Type>
+						</Var>
+					</Vars>
+					<Contexts>
+						<Context>
+							<Id>0</Id>
+							<Name>PlcTask</Name>
+							<ManualConfig>
+								<OTCID>#x02010030</OTCID>
+							</ManualConfig>
+							<Priority>20</Priority>
+							<CycleTime>10000000</CycleTime>
+						</Context>
+					</Contexts>
+					<TaskPouOids>
+						<TaskPouOid Prio="20" OTCID="#x08502001"/>
+					</TaskPouOids>
+				</Instance>
+			</Project>
+		</Plc>
+		<Io>
+			<Device Id="1" DevType="111" DevFlags="#x0003" AmsPort="28673" AmsNetId="192.168.163.210.2.1" RemoteName="Device 1 (EtherCAT)" InfoImageId="2">
+				<Name>Device 1 (EtherCAT)</Name>
+				<AddressInfo>
+					<Pnp>
+						<DeviceDesc>? 3 (Realtek USB GbE Family Controller)</DeviceDesc>
+						<DeviceName>\DEVICE\{1362C774-5214-4ED1-ABD1-57D0931C8CEC}</DeviceName>
+						<DeviceData>00e04c681b94</DeviceData>
+					</Pnp>
+				</AddressInfo>
+				<Image Id="1" AddrType="9" ImageType="3">
+					<Name>Image</Name>
+				</Image>
+				<Box Id="1" BoxType="9099" BoxFlags="#x00000020">
+					<Name>Box 1 (NX-ECC201)</Name>
+					<ImageId>1000</ImageId>
+					<EtherCAT SlaveType="2" PdiType="#x0c08" MboxDataLinkLayer="true" StateMBoxPolling="true" CycleMBoxPollingTime="0" CoeType="33" VendorId="#x00000083" ProductCode="#x00000083" RevisionNo="#x00010002" InfoDataAddr="true" InfoDataDcTimes="true" EnableWdDivider0400="true" EnableWdTime0410="true" EnableWdTime0420="true" TimeoutStateChange1="65535" TimeoutStateChange2="60000" TimeoutStateChange3="60000" TimeoutStateChange4="60000" TimeoutMailbox2="60000" PortPhys="17" MaxSlotCount="63" SlotPdoIncrement="4" SlotIndexIncrement="32" Type="NX-ECC201 EtherCAT coupler V1.2" Desc="NX-ECC201" PortABoxInfo="#x00ffffff">
+						<SyncMan>002800012600010001000000000100010001002826010000</SyncMan>
+						<SyncMan>002a00012200010002000000000100010001002a22010000</SyncMan>
+						<SyncMan>00100a006400010003000000000000040000001064010000</SyncMan>
+						<SyncMan>001c34000000010004000000000000040000001c00010000</SyncMan>
+						<Fmmu>0000000000000000001000020100000001000000020000000200000000000000</Fmmu>
+						<Fmmu>0000000000000000001c00010100000002000000020000000300000000000000</Fmmu>
+						<Fmmu>00000000000000000d0800010100000003000000000000000000000000000000</Fmmu>
+						<DcMode>44432053796e63300000000000000000444320666f722073796e6368726f6e697a6174696f6e00000000000000000000000000000000000000000000000000030100000000000000000000000000000000000000000000000000000000000000</DcMode>
+						<DcMode>4672656572756e0000000000000000004672656552756e00000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000</DcMode>
+						<MBoxUserCmdData>020003000900000000000000030000000000000000000000000000000000000020022002010000000100</MBoxUserCmdData>
+						<Pdo Name="505th transmit PDO Mapping" Index="#x1bf8" Flags="#x0000" SyncMan="3">
+							<Entry Name="NX Unit Registration Status 125" Index="#x3003" Sub="#x04">
+								<Type GUID="{18071995-0000-0000-0000-000300000010}">ARRAY [0..15] OF BYTE</Type>
+							</Entry>
+							<Entry Name="NX Unit I/O Data Active Status 125" Index="#x3006" Sub="#x04">
+								<Type GUID="{18071995-0000-0000-0000-000300000010}">ARRAY [0..15] OF BYTE</Type>
+							</Entry>
+						</Pdo>
+						<Pdo Name="512th transmit PDO Mapping" Index="#x1bff" Flags="#x0010" SyncMan="3">
+							<Entry Name="Sysmac Error Status" Index="#x2002" Sub="#x01">
+								<Type>USINT</Type>
+							</Entry>
+						</Pdo>
+						<Pdo Name="501st transmit PDO Mapping" Index="#x1bf4" Flags="#x0010" SyncMan="3">
+							<Entry>
+								<Type GUID="{18071995-0000-0000-0000-002000000008}">ARRAY [0..0] OF BYTE</Type>
+							</Entry>
+						</Pdo>
+						<Pdo Name="Input Data Set  1" Index="#x1a00" Flags="#x0291" SyncMan="3">
+							<Entry Name="Input Bit 16 bits" Index="#x6002" Sub="#x01" Flags="#x00001800">
+								<Type>UINT</Type>
+							</Entry>
+						</Pdo>
+						<Pdo Name="Output Data Set 1" Index="#x1604" InOut="1" Flags="#x0291" SyncMan="2">
+							<Entry Name="Output Bit 16 bits" Index="#x7022" Sub="#x01" Flags="#x00001800">
+								<Type>UINT</Type>
+							</Entry>
+						</Pdo>
+						<Pdo Name="Input Data Set 1" Index="#x1a08" Flags="#x0291" SyncMan="3">
+							<Entry Name="Ch1 Analog Input Value" Index="#x6040" Sub="#x01" Flags="#x00001800">
+								<Type>INT</Type>
+							</Entry>
+							<Entry Name="Ch2 Analog Input Value" Index="#x6040" Sub="#x02" Flags="#x00001800">
+								<Type>INT</Type>
+							</Entry>
+							<Entry Name="Ch3 Analog Input Value" Index="#x6040" Sub="#x03" Flags="#x00001800">
+								<Type>INT</Type>
+							</Entry>
+							<Entry Name="Ch4 Analog Input Value" Index="#x6040" Sub="#x04" Flags="#x00001800">
+								<Type>INT</Type>
+							</Entry>
+							<Entry Name="Ch5 Analog Input Value" Index="#x6040" Sub="#x05" Flags="#x00001800">
+								<Type>INT</Type>
+							</Entry>
+							<Entry Name="Ch6 Analog Input Value" Index="#x6040" Sub="#x06" Flags="#x00001800">
+								<Type>INT</Type>
+							</Entry>
+							<Entry Name="Ch7 Analog Input Value" Index="#x6040" Sub="#x07" Flags="#x00001800">
+								<Type>INT</Type>
+							</Entry>
+							<Entry Name="Ch8 Analog Input Value" Index="#x6040" Sub="#x08" Flags="#x00001800">
+								<Type>INT</Type>
+							</Entry>
+						</Pdo>
+						<Pdo Name="Output Data Set 1" Index="#x160c" InOut="1" Flags="#x0291" SyncMan="2">
+							<Entry Name="Ch1 Analog Output Value" Index="#x7060" Sub="#x01" Flags="#x00001800">
+								<Type>INT</Type>
+							</Entry>
+							<Entry Name="Ch2 Analog Output Value" Index="#x7060" Sub="#x02" Flags="#x00001800">
+								<Type>INT</Type>
+							</Entry>
+							<Entry Name="Ch3 Analog Output Value" Index="#x7060" Sub="#x03" Flags="#x00001800">
+								<Type>INT</Type>
+							</Entry>
+							<Entry Name="Ch4 Analog Output Value" Index="#x7060" Sub="#x04" Flags="#x00001800">
+								<Type>INT</Type>
+							</Entry>
+						</Pdo>
+						<CoeProfile ProfileNo="5001"/>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+							<Module Id="#x03090001" Type="NX-ID5342" Class="Digital In">
+								<Name>Module 1 (NX-ID5342)</Name>
+								<ImageId>1002</ImageId>
+								<ModuleData>8300000042531100010004000000000000000000000000000000000000000000</ModuleData>
+								<PdoIndex>6656</PdoIndex>
+							</Module>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+							<Module Id="#x03090002" Type="NX-OD5121" Class="Digital Out">
+								<Name>Module 2 (NX-OD5121)</Name>
+								<ImageId>1003</ImageId>
+								<ModuleData>8300000021511300010004000000000000000000000000000000000000000000</ModuleData>
+								<PdoIndex>5636</PdoIndex>
+							</Module>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+							<Module Id="#x03090003" Type="NX-AD4203" Class="Analog In">
+								<Name>Module 3 (NX-AD4203)</Name>
+								<ImageId>1002</ImageId>
+								<ModuleData>8300000003422100010004000000000000000000000000000000000000000000</ModuleData>
+								<PdoIndex>6664</PdoIndex>
+							</Module>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+							<Module Id="#x03090004" Type="NX-DA3605" Class="Analog Out">
+								<Name>Module 4 (NX-DA3605)</Name>
+								<ImageId>1003</ImageId>
+								<ModuleData>8300000005362200010004000000000000000000000000000000000000000000</ModuleData>
+								<PdoIndex>5644</PdoIndex>
+							</Module>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<Slot Name="NX Series Terminals" ImageId="1001">
+							<SlotData>0000000001000000040000002000000000000000000000000000000000000000</SlotData>
+							<ModuleClass Class="Digital In" Name="General input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital In(Time Stamp type)" Name="General input time stamp type" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Digital Out" Name="General output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Out(Time Stamp type)" Name="General output time stamp type" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Digital Mix" Name="General mix" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Analog In" Name="Analog input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Analog Out" Name="Analog output" VendorId="131" ImageId="1003"/>
+							<ModuleClass Class="Heater Burnout Detect" Name="Heater Burnout Detect" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Load Cell Input" Name="Load Cell Input" VendorId="131" ImageId="1002"/>
+							<ModuleClass Class="Position Interface" Name="Position Interface" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Temperature Control" Name="Temperature Control" VendorId="131" ImageId="1004"/>
+							<ModuleClass Class="Serial Communication" Name="Serial Communication" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="RFID" Name="RFID" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="IO-Link" Name="IO-Link" VendorId="131" ImageId="1005"/>
+							<ModuleClass Class="Safety CPU" Name="Safety CPU Unit" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital In" Name="Safety Digital input" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="Safety Digital Out" Name="Safety Digital output" VendorId="131" ImageId="1006"/>
+							<ModuleClass Class="System Unit" Name="System Unit" VendorId="131" ImageId="1004"/>
+						</Slot>
+						<ModulePdoGroup>0200f417f41b00000000000000000000</ModulePdoGroup>
+						<ModulePdoGroup>0200f517f51b00000000000000000000</ModulePdoGroup>
+						<ModulePdoGroup>0200f617f61b00000000000000000000</ModulePdoGroup>
+						<ModulePdoGroup>0200f717f71b00000000000000000000</ModulePdoGroup>
+					</EtherCAT>
+				</Box>
+				<EtherCAT/>
+			</Device>
+		</Io>
+	</Project>
+	<Mappings>
+		<MappingInfo Identifier="{00000000-2001-0850-0020-500810000403}" Id="#x02030010"/>
+		<OwnerA Name="TIPC^Kopo_TwinCAT_PLC_Examples^Kopo_TwinCAT_PLC_Examples Instance">
+			<OwnerB Name="TIID^Device 1 (EtherCAT)^Box 1 (NX-ECC201)">
+				<Link VarA="PlcTask Inputs^GVL.NX_AD4203" VarB="Module 3 (NX-AD4203)^Input Data Set 1^Ch1 Analog Input Value"/>
+				<Link VarA="PlcTask Inputs^GVL.NX_AD4203" VarB="Module 3 (NX-AD4203)^Input Data Set 1^Ch2 Analog Input Value" Size="16" OffsA="16"/>
+				<Link VarA="PlcTask Inputs^GVL.NX_AD4203" VarB="Module 3 (NX-AD4203)^Input Data Set 1^Ch3 Analog Input Value" Size="16" OffsA="32"/>
+				<Link VarA="PlcTask Inputs^GVL.NX_AD4203" VarB="Module 3 (NX-AD4203)^Input Data Set 1^Ch4 Analog Input Value" Size="16" OffsA="48"/>
+				<Link VarA="PlcTask Inputs^GVL.NX_AD4203" VarB="Module 3 (NX-AD4203)^Input Data Set 1^Ch5 Analog Input Value" Size="16" OffsA="64"/>
+				<Link VarA="PlcTask Inputs^GVL.NX_AD4203" VarB="Module 3 (NX-AD4203)^Input Data Set 1^Ch6 Analog Input Value" Size="16" OffsA="80"/>
+				<Link VarA="PlcTask Inputs^GVL.NX_AD4203" VarB="Module 3 (NX-AD4203)^Input Data Set 1^Ch7 Analog Input Value" Size="16" OffsA="96"/>
+				<Link VarA="PlcTask Inputs^GVL.NX_AD4203" VarB="Module 3 (NX-AD4203)^Input Data Set 1^Ch8 Analog Input Value" Size="16" OffsA="112"/>
+				<Link VarA="PlcTask Inputs^GVL.NX_ID5342" VarB="Module 1 (NX-ID5342)^Input Data Set  1^Input Bit 16 bits"/>
+				<Link VarA="PlcTask Outputs^GVL.NX_DA3605" VarB="Module 4 (NX-DA3605)^Output Data Set 1^Ch1 Analog Output Value"/>
+				<Link VarA="PlcTask Outputs^GVL.NX_DA3605" VarB="Module 4 (NX-DA3605)^Output Data Set 1^Ch2 Analog Output Value" Size="16" OffsA="16"/>
+				<Link VarA="PlcTask Outputs^GVL.NX_DA3605" VarB="Module 4 (NX-DA3605)^Output Data Set 1^Ch3 Analog Output Value" Size="16" OffsA="32"/>
+				<Link VarA="PlcTask Outputs^GVL.NX_DA3605" VarB="Module 4 (NX-DA3605)^Output Data Set 1^Ch4 Analog Output Value" Size="16" OffsA="48"/>
+				<Link VarA="PlcTask Outputs^GVL.NX_OD5121" VarB="Module 2 (NX-OD5121)^Output Data Set 1^Output Bit 16 bits"/>
+			</OwnerB>
+		</OwnerA>
+	</Mappings>
+</TcSmProject>
