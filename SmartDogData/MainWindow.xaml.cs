@@ -1,0 +1,678 @@
+using System;
+using System.IO;
+using System.Net.Http;
+using System.Net.WebSockets;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Shapes;
+using System.Windows.Threading;
+using TwinCAT.Ads;
+
+namespace SmartDogData
+{
+    public class DogStateData
+    {
+        [JsonPropertyName("pressure")]
+        public int Pressure { get; set; } = 500;
+
+        [JsonPropertyName("vibration")]
+        public int Vibration { get; set; } = 200;
+
+        [JsonPropertyName("temperature")]
+        public double Temperature { get; set; } = 22.0;
+
+        [JsonPropertyName("humidity")]
+        public double Humidity { get; set; } = 50.0;
+
+        [JsonPropertyName("dog_status")]
+        public string DogStatus { get; set; } = "미착용";
+
+        [JsonPropertyName("lamp0")]
+        public bool Lamp0 { get; set; }
+
+        [JsonPropertyName("lamp1")]
+        public bool Lamp1 { get; set; }
+
+        [JsonPropertyName("lamp2")]
+        public bool Lamp2 { get; set; }
+
+        [JsonPropertyName("lamp3")]
+        public bool Lamp3 { get; set; }
+
+        [JsonPropertyName("ac_active")]
+        public bool AcActive { get; set; }
+
+        [JsonPropertyName("heater_active")]
+        public bool HeaterActive { get; set; }
+
+        [JsonPropertyName("feeder_active")]
+        public bool FeederActive { get; set; }
+    }
+
+    public partial class MainWindow : Window
+    {
+        private readonly Brush _active1Brush = (Brush)new BrushConverter().ConvertFrom("#2ECC71");   // DI 활성 (Green)
+        private readonly Brush _inactiveBrush = (Brush)new BrushConverter().ConvertFrom("#ECEFF1"); // 비활성 (Gray)
+        private readonly Brush _active2Brush = (Brush)new BrushConverter().ConvertFrom("#FFEA553D"); // DO 활성 (Red)
+
+        private const string SupabaseUrl = "https://jxdmostrmrxnvzkdmruk.supabase.co";
+        private const string SupabaseKey = "sb_publishable_Kwnsw-1SaHRcBEJC4qxfJw_D8dkQQRu";
+
+        [StructLayout(LayoutKind.Sequential, Pack = 1)]
+        private struct ST_DigitalInput_RAW { public ushort Bits; }
+
+        [StructLayout(LayoutKind.Sequential, Pack = 1)]
+        private struct ST_DigitalOutput_RAW { public ushort Bits; }
+
+        private AdsClient _adsClient;
+        private DispatcherTimer _plcTimer;
+        private bool _isPlcConnected = false;
+
+        private ClientWebSocket? _webSocket;
+        private CancellationTokenSource? _wsCts;
+        private static readonly HttpClient _httpClient = new HttpClient();
+        private bool _isWsConnected = false;
+        private int _wsRef = 1;
+
+        private DogStateData _state = new DogStateData();
+
+        private bool _prevLamp0 = false;
+        private bool _wasPressed = false;
+        private string _prevLoggedStatus = "미착용";
+        private bool _fiberActive = false;
+        private bool _proximityActive = false;
+
+        private const int VIBRATION_THRESHOLD = 4000;
+        private const int PRESSURE_THRESHOLD = 2000;
+        private const double TEMP_HOT_THRESHOLD = 30.0;
+        private const double TEMP_COLD_THRESHOLD = 18.0;
+
+        public MainWindow()
+        {
+            InitializeComponent();
+
+            _adsClient = new AdsClient();
+            
+            _plcTimer = new DispatcherTimer();
+            _plcTimer.Interval = TimeSpan.FromMilliseconds(500); 
+            _plcTimer.Tick += PlcTimer_Tick;
+
+            ConnectSupabaseWebSocket();
+
+            // 기본적으로 시뮬레이터 모드로 타이머를 시작하여 실시간 값을 표시하고 송신합니다.
+            SetTextBoxesReadOnly(false);
+            _plcTimer.Start();
+        }
+
+        private void SetTextBoxesReadOnly(bool readOnly)
+        {
+            txtPressure.IsReadOnly = readOnly;
+            txtVibration.IsReadOnly = readOnly;
+            txtTemperature.IsReadOnly = readOnly;
+            txtHumidity.IsReadOnly = readOnly;
+        }
+
+        private async void PlcTimer_Tick(object? sender, EventArgs e)
+        {
+            await ProcessPlcDataAsync();
+        }
+
+        private async Task ProcessPlcDataAsync()
+        {
+            bool di0 = false, di1 = false, di2 = false, di3 = false;
+            int rawPressure = _state.Pressure;
+            int rawVibration = _state.Vibration;
+            double temperature = _state.Temperature;
+            double humidity = _state.Humidity;
+
+            if (_isPlcConnected && _adsClient.IsConnected)
+            {
+                try
+                {
+                    uint hDI = _adsClient.CreateVariableHandle("GVL.NX_ID5342");
+                    uint hAI = _adsClient.CreateVariableHandle("GVL.NX_AD4203");
+
+                    var rawInput = (ST_DigitalInput_RAW)_adsClient.ReadAny(hDI, typeof(ST_DigitalInput_RAW));
+                    byte[] analogBytes = (byte[])_adsClient.ReadAny(hAI, typeof(byte[]), new int[] { 16 });
+
+                    short pressureRaw = BitConverter.ToInt16(analogBytes, 0);
+                    short vibrationRaw = BitConverter.ToInt16(analogBytes, 2);
+                    short tempRaw = BitConverter.ToInt16(analogBytes, 4);
+                    short humidRaw = BitConverter.ToInt16(analogBytes, 6);
+
+                    temperature = (tempRaw + 2970) * 0.0061 - 20;
+                    humidity = (humidRaw + 2700) * 0.0073;
+                    rawPressure = pressureRaw;
+                    rawVibration = vibrationRaw;
+
+                    _fiberActive = (rawInput.Bits & (1 << 4)) != 0;
+                    _proximityActive = (rawInput.Bits & (1 << 5)) != 0;
+
+                    di0 = _proximityActive || (rawInput.Bits & (1 << 0)) != 0; 
+                    di1 = (rawInput.Bits & (1 << 1)) != 0; 
+                    di2 = (rawInput.Bits & (1 << 2)) != 0; 
+                    di3 = (rawInput.Bits & (1 << 3)) != 0; 
+
+                    _adsClient.DeleteVariableHandle(hDI);
+                    _adsClient.DeleteVariableHandle(hAI);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"PLC Read Error: {ex.Message}");
+                }
+            }
+            else
+            {
+                if (txtTemperature.IsFocused && double.TryParse(txtTemperature.Text, out double tempVal))
+                {
+                    _state.Temperature = tempVal;
+                    temperature = tempVal;
+                }
+                else
+                {
+                    temperature = _state.Temperature;
+                }
+
+                if (txtHumidity.IsFocused && double.TryParse(txtHumidity.Text, out double humidVal))
+                {
+                    _state.Humidity = humidVal;
+                    humidity = humidVal;
+                }
+                else
+                {
+                    var rand = new Random();
+                    humidity = Math.Clamp(_state.Humidity + rand.NextDouble() - 0.5, 30.0, 90.0);
+                    _state.Humidity = humidity;
+                }
+
+                if (txtPressure.IsFocused && int.TryParse(txtPressure.Text, out int pressVal))
+                {
+                    _state.Pressure = pressVal;
+                    rawPressure = pressVal;
+                }
+                else
+                {
+                    rawPressure = _state.Pressure;
+                }
+
+                if (txtVibration.IsFocused && int.TryParse(txtVibration.Text, out int vibeVal))
+                {
+                    _state.Vibration = vibeVal;
+                    rawVibration = vibeVal;
+                }
+                else
+                {
+                    rawVibration = _state.Vibration;
+                }
+
+                di0 = _state.Lamp0; 
+                _fiberActive = _state.Lamp0;
+                _proximityActive = _state.Lamp0;
+            }
+
+            if (_state.AcActive) di1 = true;
+            if (_state.HeaterActive) di2 = true;
+            if (_state.FeederActive) di3 = true;
+
+            _state.Lamp0 = di0;
+
+            if (!_state.Lamp0)
+            {
+                _state.DogStatus = "미착용";
+                _state.Lamp1 = false;
+                _state.Lamp2 = false;
+                _state.Lamp3 = false;
+                _state.AcActive = false;
+                _state.HeaterActive = false;
+                _state.FeederActive = false;
+                _wasPressed = false;
+
+                if (!_isPlcConnected)
+                {
+                    _state.Temperature = 22.0;
+                    _state.Pressure = 500;
+                    _state.Vibration = 200;
+                }
+            }
+            else
+            {
+                _state.DogStatus = "정상";
+
+                if (!_prevLamp0 && _state.Lamp0 && _wasPressed)
+                {
+                    _state.Pressure = 500;
+                    rawPressure = 500;
+                    _state.Lamp3 = false;
+                    _wasPressed = false;
+                    await InsertEventLogAsync("이벤트해소", "압박", "정상", rawPressure, _state.Vibration, _state.Temperature);
+                }
+
+                _state.Pressure = rawPressure;
+                _state.Vibration = rawVibration;
+                _state.Temperature = temperature;
+                _state.Humidity = humidity;
+
+                bool isTempOutOfRange = _state.Temperature < TEMP_COLD_THRESHOLD || _state.Temperature > TEMP_HOT_THRESHOLD;
+                bool isVibrating = _state.Vibration >= VIBRATION_THRESHOLD;
+
+                if (isTempOutOfRange && isVibrating)
+                {
+                    _state.Lamp1 = true;
+                    _state.DogStatus = _state.Temperature > TEMP_HOT_THRESHOLD ? "더움" : "추움";
+                }
+
+                if (_state.Lamp1)
+                {
+                    if (di1)
+                    {
+                        _state.AcActive = true;
+                        _state.HeaterActive = false;
+                        _state.Temperature = Math.Max(_state.Temperature - 0.5, 23.0);
+                    }
+                    else if (di2)
+                    {
+                        _state.HeaterActive = true;
+                        _state.AcActive = false;
+                        _state.Temperature = Math.Min(_state.Temperature + 0.5, 23.0);
+                    }
+
+                    if (_state.Temperature > TEMP_COLD_THRESHOLD && _state.Temperature < TEMP_HOT_THRESHOLD)
+                    {
+                        _state.Lamp1 = false;
+                        _state.AcActive = false;
+                        _state.HeaterActive = false;
+                        string resolvedFrom = _state.DogStatus;
+                        _state.DogStatus = "정상";
+                        await InsertEventLogAsync("이벤트해소", resolvedFrom, "정상", _state.Pressure, _state.Vibration, _state.Temperature);
+                    }
+                }
+
+                if (!_state.Lamp1 && isVibrating)
+                {
+                    _state.Lamp2 = true;
+                    _state.DogStatus = "배고픔";
+                }
+
+                if (_state.Lamp2)
+                {
+                    if (di3)
+                    {
+                        _state.FeederActive = true;
+                        _state.Vibration = Math.Max(_state.Vibration - 200, 200);
+                    }
+
+                    if (_state.Vibration < VIBRATION_THRESHOLD)
+                    {
+                        _state.Lamp2 = false;
+                        _state.FeederActive = false;
+                        _state.DogStatus = "정상";
+                        await InsertEventLogAsync("이벤트해소", "배고픔", "정상", _state.Pressure, _state.Vibration, _state.Temperature);
+                    }
+                }
+
+                if (_state.Pressure >= PRESSURE_THRESHOLD)
+                {
+                    _state.Lamp3 = true;
+                    _state.DogStatus = "압박";
+                    _wasPressed = true;
+                }
+            }
+
+            if (_state.DogStatus != _prevLoggedStatus)
+            {
+                string eventName = _state.DogStatus switch
+                {
+                    "미착용" => "착용해제",
+                    "정상" => _prevLoggedStatus == "미착용" ? "목줄착용" : "이벤트해소",
+                    "더움" => "열사병위험감지",
+                    "추움" => "한랭경고감지",
+                    "배고픔" => "배고픔감지",
+                    "압박" => "압박경고감지",
+                    _ => "상태변경"
+                };
+
+                await InsertEventLogAsync(eventName, _prevLoggedStatus, _state.DogStatus, _state.Pressure, _state.Vibration, _state.Temperature);
+                _prevLoggedStatus = _state.DogStatus;
+            }
+
+            _prevLamp0 = _state.Lamp0;
+
+            UpdateUi();
+
+            await BroadcastSensorDataAsync();
+
+            if (_isPlcConnected && _adsClient.IsConnected)
+            {
+                try
+                {
+                    uint hDigitalOutput = _adsClient.CreateVariableHandle("GVL.NX_OD5121");
+                    ST_DigitalOutput_RAW output = new ST_DigitalOutput_RAW { Bits = 0 };
+
+                    if (_state.Lamp0) output.Bits |= (1 << 0);
+                    if (_state.Lamp1) output.Bits |= (1 << 1);
+                    if (_state.Lamp2) output.Bits |= (1 << 2);
+                    if (_state.Lamp3) output.Bits |= (1 << 3);
+
+                    _adsClient.WriteAny(hDigitalOutput, output);
+                    _adsClient.DeleteVariableHandle(hDigitalOutput);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"PLC Write Error: {ex.Message}");
+                }
+            }
+        }
+
+        private void UpdateUi()
+        {
+            txtFiberSensor.Text = _fiberActive ? "착용 중" : "미착용";
+            txtFiberSensor.Foreground = _fiberActive ? _active1Brush : _active2Brush;
+            txtProximitySensor.Text = _proximityActive ? "착용 중" : "미착용";
+            txtProximitySensor.Foreground = _proximityActive ? _active1Brush : _active2Brush;
+
+            if (!txtPressure.IsFocused) txtPressure.Text = _state.Pressure.ToString();
+            if (!txtVibration.IsFocused) txtVibration.Text = _state.Vibration.ToString();
+            if (!txtTemperature.IsFocused) txtTemperature.Text = $"{_state.Temperature:F1}";
+            if (!txtHumidity.IsFocused) txtHumidity.Text = $"{_state.Humidity:F1}";
+
+            elDI1.Fill = _state.Lamp0 ? _active1Brush : _inactiveBrush;
+            elDI2.Fill = _state.AcActive ? _active1Brush : _inactiveBrush;
+            elDI3.Fill = _state.HeaterActive ? _active1Brush : _inactiveBrush;
+            elDI4.Fill = _state.FeederActive ? _active1Brush : _inactiveBrush;
+
+            elDO1.Fill = _state.Lamp0 ? _active2Brush : _inactiveBrush;
+            elDO2.Fill = _state.Lamp1 ? _active2Brush : _inactiveBrush;
+            elDO3.Fill = _state.Lamp2 ? _active2Brush : _inactiveBrush;
+            elDO4.Fill = _state.Lamp3 ? _active2Brush : _inactiveBrush;
+        }
+
+        private void elDO1_MouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            _state.Lamp0 = !_state.Lamp0;
+            UpdateUi();
+        }
+        private void elDO1_MouseUp(object sender, System.Windows.Input.MouseButtonEventArgs e) { }
+
+        private void elDO2_MouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            if (!_state.Lamp0) return;
+            _state.AcActive = true;
+            _state.HeaterActive = false;
+        }
+        private void elDO2_MouseUp(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            _state.AcActive = false;
+        }
+
+        private void elDO3_MouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            if (!_state.Lamp0) return;
+            _state.HeaterActive = true;
+            _state.AcActive = false;
+        }
+        private void elDO3_MouseUp(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            _state.HeaterActive = false;
+        }
+
+        private void elDO4_MouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            if (!_state.Lamp0) return;
+            _state.FeederActive = true;
+        }
+        private void elDO4_MouseUp(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            _state.FeederActive = false;
+        }
+
+        private async void ConnectSupabaseWebSocket()
+        {
+            string wsUrl = SupabaseUrl.Replace("https://", "wss://") + "/realtime/v1/websocket?apikey=" + SupabaseKey;
+            _webSocket = new ClientWebSocket();
+            _wsCts = new CancellationTokenSource();
+
+            try
+            {
+                await _webSocket.ConnectAsync(new Uri(wsUrl), _wsCts.Token);
+                _isWsConnected = true;
+                txtSupabaseStatus.Text = "Supabase: Connected";
+                txtSupabaseStatus.Foreground = _active1Brush;
+
+                await SendWsMessageAsync("phoenix", "phx_join", new { });
+                await SendWsMessageAsync("realtime:pet-collar-channel", "phx_join", new { config = new { broadcast = new { self = true } } });
+
+                _ = StartWsHeartbeatLoopAsync();
+                _ = ListenWsMessagesLoopAsync();
+            }
+            catch (Exception ex)
+            {
+                _isWsConnected = false;
+                txtSupabaseStatus.Text = "Supabase: WebSock Fail";
+                txtSupabaseStatus.Foreground = _active2Brush;
+                Console.WriteLine($"WebSocket Connection Error: {ex.Message}");
+            }
+        }
+
+        private async Task ListenWsMessagesLoopAsync()
+        {
+            var buffer = new byte[8192];
+            while (_isWsConnected && _webSocket != null && _webSocket.State == WebSocketState.Open)
+            {
+                try
+                {
+                    var result = await _webSocket.ReceiveAsync(new ArraySegment<byte>(buffer), _wsCts!.Token);
+                    if (result.MessageType == WebSocketMessageType.Text)
+                    {
+                        string json = Encoding.UTF8.GetString(buffer, 0, result.Count);
+                        ParseRealtimeMessage(json);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"WebSocket Receive Error: {ex.Message}");
+                    break;
+                }
+            }
+
+            _isWsConnected = false;
+            Dispatcher.Invoke(() =>
+            {
+                txtSupabaseStatus.Text = "Supabase: Offline";
+                txtSupabaseStatus.Foreground = _active2Brush;
+            });
+            await Task.Delay(5000);
+            ConnectSupabaseWebSocket();
+        }
+
+        private void ParseRealtimeMessage(string json)
+        {
+            try
+            {
+                using (var doc = JsonDocument.Parse(json))
+                {
+                    var root = doc.RootElement;
+                    var eventName = root.GetProperty("event").GetString();
+                    
+                    if (eventName == "broadcast")
+                    {
+                        var payload = root.GetProperty("payload");
+                        var subEvent = payload.GetProperty("event").GetString();
+
+                        if (subEvent == "control_command")
+                        {
+                            var innerData = payload.GetProperty("payload");
+                            if (innerData.TryGetProperty("ac_active", out var acProp))
+                            {
+                                _state.AcActive = acProp.GetBoolean();
+                            }
+                            if (innerData.TryGetProperty("heater_active", out var heaterProp))
+                            {
+                                _state.HeaterActive = heaterProp.GetBoolean();
+                            }
+                            if (innerData.TryGetProperty("feeder_active", out var feederProp))
+                            {
+                                _state.FeederActive = feederProp.GetBoolean();
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Parse error: {ex.Message}");
+            }
+        }
+
+        private async Task SendWsMessageAsync(string topic, string eventName, object payload)
+        {
+            if (_webSocket == null || _webSocket.State != WebSocketState.Open) return;
+
+            var msg = new
+            {
+                topic = topic,
+                @event = eventName,
+                payload = payload,
+                ref_id = _wsRef++.ToString()
+            };
+
+            string json = JsonSerializer.Serialize(msg);
+            byte[] bytes = Encoding.UTF8.GetBytes(json);
+            await _webSocket.SendAsync(new ArraySegment<byte>(bytes), WebSocketMessageType.Text, true, _wsCts!.Token);
+        }
+
+        private async Task StartWsHeartbeatLoopAsync()
+        {
+            while (_isWsConnected && _webSocket != null && _webSocket.State == WebSocketState.Open)
+            {
+                try
+                {
+                    await SendWsMessageAsync("phoenix", "heartbeat", new { });
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Heartbeat error: {ex.Message}");
+                }
+                await Task.Delay(30000);
+            }
+        }
+
+        private async Task BroadcastSensorDataAsync()
+        {
+            if (!_isWsConnected || _webSocket == null || _webSocket.State != WebSocketState.Open) return;
+
+            try
+            {
+                var payload = new
+                {
+                    type = "broadcast",
+                    @event = "sensor_data",
+                    payload = _state
+                };
+                await SendWsMessageAsync("realtime:pet-collar-channel", "broadcast", payload);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Broadcast Error: {ex.Message}");
+            }
+        }
+
+        private async Task InsertEventLogAsync(string eventName, string fromState, string toState, int press, int vibe, double temp)
+        {
+            try
+            {
+                string requestUrl = $"{SupabaseUrl}/rest/v1/event_logs";
+                using (var request = new HttpRequestMessage(HttpMethod.Post, requestUrl))
+                {
+                    request.Headers.Add("apikey", SupabaseKey);
+                    request.Headers.Add("Authorization", $"Bearer {SupabaseKey}");
+                    request.Headers.Add("Prefer", "return=representation");
+
+                    var payload = new
+                    {
+                        event_name = eventName,
+                        status_from = fromState,
+                        status_to = toState,
+                        captured_sensors = new { pressure = press, vibration = vibe, temperature = temp },
+                        created_at = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ")
+                    };
+
+                    string json = JsonSerializer.Serialize(payload);
+                    request.Content = new StringContent(json, Encoding.UTF8, "application/json");
+
+                    var response = await _httpClient.SendAsync(request);
+                    if (!response.IsSuccessStatusCode)
+                    {
+                        string err = await response.Content.ReadAsStringAsync();
+                        Console.WriteLine($"[DB 기록 실패] {response.StatusCode} - {err}");
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Database Insert Exception: {ex.Message}");
+            }
+        }
+
+        private void btnConnect_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                if (!_isPlcConnected)
+                {
+                    _adsClient.Connect(851);
+                    if (_adsClient.IsConnected)
+                    {
+                        _isPlcConnected = true;
+                        _plcTimer.Start();
+                        txtStatus.Text = "SYSTEM STATUS: ONLINE";
+                        txtStatus.Foreground = _active1Brush;
+                        MessageBox.Show("TwinCAT PLC 장비에 연결되었습니다.", "연결 성공", MessageBoxButton.OK, MessageBoxImage.Information);
+                    }
+                }
+                else
+                {
+                    _plcTimer.Stop();
+                    _adsClient.Disconnect();
+                    _isPlcConnected = false;
+                    txtStatus.Text = "SYSTEM STATUS: OFFLINE";
+                    txtStatus.Foreground = _active2Brush;
+                    MessageBox.Show("TwinCAT PLC 장비 연결을 종료했습니다.", "연결 종료", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+            }
+            catch (Exception ex)
+            {
+                _isPlcConnected = false;
+                _plcTimer.Stop();
+                txtStatus.Text = "SYSTEM STATUS: OFFLINE";
+                txtStatus.Foreground = _active2Brush;
+                MessageBox.Show($"TwinCAT 연결 오류 (시뮬레이터 모드로 계속 가능): {ex.Message}", "알림", MessageBoxButton.OK, MessageBoxImage.Warning);
+                
+                _plcTimer.Start();
+            }
+        }
+
+        private void btnExport_Click(object sender, RoutedEventArgs e)
+        {
+            MessageBox.Show("실시간 CSV 로깅이 비활성화되었습니다. 모든 중요 데이터는 Supabase DB로 기록됩니다.", "알림", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+
+        protected override void OnClosed(EventArgs e)
+        {
+            _plcTimer?.Stop();
+            if (_adsClient != null && _adsClient.IsConnected)
+            {
+                _adsClient.Disconnect();
+            }
+            
+            _wsCts?.Cancel();
+            _webSocket?.Dispose();
+            base.OnClosed(e);
+        }
+    }
+}

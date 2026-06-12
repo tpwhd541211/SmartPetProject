@@ -1,0 +1,9 @@
+# Visual Studio build folders and temporary files
+.vs/
+[Bb]in/
+[Oo]bj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+packages/
