@@ -209,13 +209,6 @@
                                 </Style>
                             </Button.Resources>
                         </Button>
-                        <Button x:Name="btnSimPressure" Click="btnSimPressure_Click" Content="목줄 압박 발생" Width="120" Height="30" Margin="5,0" Background="#E91E63" Foreground="White" BorderThickness="0" FontWeight="Bold">
-                            <Button.Resources>
-                                <Style TargetType="Border">
-                                    <Setter Property="CornerRadius" Value="4"/>
-                                </Style>
-                            </Button.Resources>
-                        </Button>
                     </StackPanel>
                 </Border>
             </Grid>

@@ -79,6 +79,7 @@ namespace SmartDogData
 
         private AdsClient _adsClient;
         private DispatcherTimer _plcTimer;
+        private DispatcherTimer _historyTimer;
         private bool _isPlcConnected = false;
 
         private ClientWebSocket? _webSocket;
@@ -100,13 +101,17 @@ namespace SmartDogData
         private bool _di2Active = false;
         private bool _di3Active = false;
         private DateTime? _powerOnTime = null;
-        private bool _prevLamp0DbState = false;    // DB에 마지막으로 저장된 전원 상태
+        private bool? _prevLamp0DbState = null;    // DB에 마지막으로 저장된 전원 상태
         private bool _prevWearingDbState = false;   // DB에 마지막으로 저장된 착용 상태
 
-        private const int VIBRATION_THRESHOLD = 4000;
-        private const int PRESSURE_THRESHOLD = 2000;
-        private const double TEMP_HOT_THRESHOLD = 30.0;
-        private const double TEMP_COLD_THRESHOLD = 18.0;
+        private bool _isSimulatingHot = false;
+        private bool _isSimulatingCold = false;
+        private bool _isSimulatingHungry = false;
+
+        private double _tempHotThreshold = 30.0;
+        private double _tempColdThreshold = 18.0;
+        private int _vibeMaxThreshold = 4000;
+        private int _pressMaxThreshold = 2000;
 
         public MainWindow()
         {
@@ -118,11 +123,16 @@ namespace SmartDogData
             _plcTimer.Interval = TimeSpan.FromMilliseconds(500); 
             _plcTimer.Tick += PlcTimer_Tick;
 
+            _historyTimer = new DispatcherTimer();
+            _historyTimer.Interval = TimeSpan.FromMinutes(10); // 10분에 한 번 저장
+            _historyTimer.Tick += HistoryTimer_Tick;
+
             ConnectSupabaseWebSocket();
 
             // 기본적으로 시뮬레이터 모드로 타이머를 시작하여 실시간 값을 표시하고 송신합니다.
             SetTextBoxesReadOnly(false);
             _plcTimer.Start();
+            _historyTimer.Start();
         }
 
         private void SetTextBoxesReadOnly(bool readOnly)
@@ -355,13 +365,15 @@ namespace SmartDogData
                     _state.Temperature = temperature;
                     _state.Humidity = humidity;
 
-                    bool isTempOutOfRange = _state.Temperature < TEMP_COLD_THRESHOLD || _state.Temperature > TEMP_HOT_THRESHOLD;
-                    bool isVibrating = _state.Vibration >= VIBRATION_THRESHOLD;
+                    bool isTempOutOfRange = _state.Temperature < _tempColdThreshold || _state.Temperature > _tempHotThreshold;
+                    bool isVibrating = _state.Vibration >= _vibeMaxThreshold;
 
-                    if (isTempOutOfRange && isVibrating)
+                    if ((isTempOutOfRange && isVibrating) || _isSimulatingHot || _isSimulatingCold)
                     {
                         _state.Lamp1 = true;
-                        _state.DogStatus = _state.Temperature > TEMP_HOT_THRESHOLD ? "더움" : "추움";
+                        if (_isSimulatingHot) _state.DogStatus = "더움";
+                        else if (_isSimulatingCold) _state.DogStatus = "추움";
+                        else _state.DogStatus = _state.Temperature > _tempHotThreshold ? "더움" : "추움";
                     }
 
                     if (_state.Lamp1)
@@ -379,18 +391,21 @@ namespace SmartDogData
                             _state.Temperature = Math.Min(_state.Temperature + 0.5, 23.0);
                         }
 
-                        if (_state.Temperature > TEMP_COLD_THRESHOLD && _state.Temperature < TEMP_HOT_THRESHOLD)
+                        if (_state.Temperature > _tempColdThreshold && _state.Temperature < _tempHotThreshold)
                         {
-                            _state.Lamp1 = false;
-                            _state.AcActive = false;
-                            _state.HeaterActive = false;
-                            string resolvedFrom = _state.DogStatus;
-                            _state.DogStatus = "정상";
-                            await InsertEventLogAsync("이벤트해소", resolvedFrom, "정상", _state.Pressure, _state.Vibration, _state.Temperature);
+                            if (!_isSimulatingHot && !_isSimulatingCold)
+                            {
+                                _state.Lamp1 = false;
+                                _state.AcActive = false;
+                                _state.HeaterActive = false;
+                                string resolvedFrom = _state.DogStatus;
+                                _state.DogStatus = "정상";
+                                await InsertEventLogAsync("이벤트해소", resolvedFrom, "정상", _state.Pressure, _state.Vibration, _state.Temperature);
+                            }
                         }
                     }
 
-                    if (!_state.Lamp1 && isVibrating)
+                    if ((!_state.Lamp1 && isVibrating) || _isSimulatingHungry)
                     {
                         _state.Lamp2 = true;
                         _state.DogStatus = "배고픔";
@@ -404,16 +419,19 @@ namespace SmartDogData
                             _state.Vibration = Math.Max(_state.Vibration - 200, 200);
                         }
 
-                        if (_state.Vibration < VIBRATION_THRESHOLD)
+                        if (_state.Vibration < _vibeMaxThreshold)
                         {
-                            _state.Lamp2 = false;
-                            _state.FeederActive = false;
-                            _state.DogStatus = "정상";
-                            await InsertEventLogAsync("이벤트해소", "배고픔", "정상", _state.Pressure, _state.Vibration, _state.Temperature);
+                            if (!_isSimulatingHungry)
+                            {
+                                _state.Lamp2 = false;
+                                _state.FeederActive = false;
+                                _state.DogStatus = "정상";
+                                await InsertEventLogAsync("이벤트해소", "배고픔", "정상", _state.Pressure, _state.Vibration, _state.Temperature);
+                            }
                         }
                     }
 
-                    if (_state.Pressure >= PRESSURE_THRESHOLD)
+                    if (_state.Pressure >= _pressMaxThreshold)
                     {
                         _state.Lamp3 = true;
                         _state.DogStatus = "압박";
@@ -440,6 +458,11 @@ namespace SmartDogData
             }
 
             _prevLamp0 = _state.Lamp0;
+
+            if (_state.Lamp0 && isAttached)
+            {
+                await ApplySimulationTriggersToLampsAsync();
+            }
 
             UpdateUi(di0, di1, di2, di3);
 
@@ -586,8 +609,8 @@ namespace SmartDogData
                 await SendWsMessageAsync("phoenix", "phx_join", new { });
                 await SendWsMessageAsync("realtime:pet-collar-channel", "phx_join", new { config = new { broadcast = new { self = true } } });
 
-                _ = StartWsHeartbeatLoopAsync();
-                _ = ListenWsMessagesLoopAsync();
+                _ = ReceiveWsLoopAsync();
+                _ = HeartbeatLoopAsync();
             }
             catch (Exception ex)
             {
@@ -598,35 +621,48 @@ namespace SmartDogData
             }
         }
 
-        private async Task ListenWsMessagesLoopAsync()
+        private async Task ReceiveWsLoopAsync()
         {
             var buffer = new byte[8192];
-            while (_isWsConnected && _webSocket != null && _webSocket.State == WebSocketState.Open)
+            try
             {
-                try
+                while (_webSocket != null && _webSocket.State == WebSocketState.Open)
                 {
                     var result = await _webSocket.ReceiveAsync(new ArraySegment<byte>(buffer), _wsCts!.Token);
-                    if (result.MessageType == WebSocketMessageType.Text)
+                    if (result.MessageType == WebSocketMessageType.Close)
                     {
-                        string json = Encoding.UTF8.GetString(buffer, 0, result.Count);
-                        ParseRealtimeMessage(json);
+                        Dispatcher.Invoke(() => txtSupabaseStatus.Text = "Supabase: WS Closed");
+                        break;
                     }
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine($"WebSocket Receive Error: {ex.Message}");
-                    break;
+
+                    string json = Encoding.UTF8.GetString(buffer, 0, result.Count);
+                    Console.WriteLine($"Received: {json}");
+
+                    ParseRealtimeMessage(json);
                 }
             }
-
-            _isWsConnected = false;
-            Dispatcher.Invoke(() =>
+            catch
             {
-                txtSupabaseStatus.Text = "Supabase: Offline";
-                txtSupabaseStatus.Foreground = _active2Brush;
-            });
-            await Task.Delay(5000);
-            ConnectSupabaseWebSocket();
+                _isWsConnected = false;
+                Dispatcher.Invoke(() =>
+                {
+                    txtSupabaseStatus.Text = "Supabase: WS Disconnected";
+                    txtSupabaseStatus.Foreground = _inactiveBrush;
+                });
+            }
+        }
+
+        private async Task HeartbeatLoopAsync()
+        {
+            try
+            {
+                while (_webSocket != null && _webSocket.State == WebSocketState.Open)
+                {
+                    await Task.Delay(15000, _wsCts!.Token);
+                    await SendWsMessageAsync("phoenix", "heartbeat", new { });
+                }
+            }
+            catch { }
         }
 
         private void ParseRealtimeMessage(string json)
@@ -668,6 +704,53 @@ namespace SmartDogData
             }
         }
 
+        private async void HistoryTimer_Tick(object? sender, EventArgs e)
+        {
+            await InsertSensorHistoryAsync(_state.Temperature, _state.Humidity, _state.Vibration, _state.Pressure);
+        }
+
+        private async Task InsertSensorHistoryAsync(double temp, double humid, int vibe, int press)
+        {
+            try
+            {
+                string requestUrl = $"{SupabaseUrl}/rest/v1/sensor_history";
+                using (var request = new HttpRequestMessage(HttpMethod.Post, requestUrl))
+                {
+                    request.Headers.Add("apikey", SupabaseKey);
+                    request.Headers.Add("Authorization", $"Bearer {SupabaseKey}");
+                    request.Headers.Add("Prefer", "return=representation");
+
+                    var payload = new
+                    {
+                        device_id = 1,
+                        temperature = temp,
+                        humidity = humid,
+                        vibration = vibe,
+                        pressure = press,
+                        created_at = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ")
+                    };
+
+                    string json = JsonSerializer.Serialize(payload);
+                    request.Content = new StringContent(json, Encoding.UTF8, "application/json");
+
+                    var response = await _httpClient.SendAsync(request);
+                    if (!response.IsSuccessStatusCode)
+                    {
+                        string err = await response.Content.ReadAsStringAsync();
+                        Console.WriteLine($"[히스토리 기록 실패] {response.StatusCode} - {err}");
+                    }
+                    else
+                    {
+                        Console.WriteLine($"[히스토리 기록 성공] Temp={temp}, Humid={humid}");
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[히스토리 기록 예외] {ex.Message}");
+            }
+        }
+
         private async Task SendWsMessageAsync(string topic, string eventName, object payload)
         {
             if (_webSocket == null || _webSocket.State != WebSocketState.Open) return;
@@ -677,28 +760,13 @@ namespace SmartDogData
                 topic = topic,
                 @event = eventName,
                 payload = payload,
-                ref_id = _wsRef++.ToString()
+                @ref = _wsRef++.ToString()
             };
 
             string json = JsonSerializer.Serialize(msg);
+            System.IO.File.AppendAllText("ws_send_log.txt", $"{DateTime.Now}: Sent {eventName}\n");
             byte[] bytes = Encoding.UTF8.GetBytes(json);
             await _webSocket.SendAsync(new ArraySegment<byte>(bytes), WebSocketMessageType.Text, true, _wsCts!.Token);
-        }
-
-        private async Task StartWsHeartbeatLoopAsync()
-        {
-            while (_isWsConnected && _webSocket != null && _webSocket.State == WebSocketState.Open)
-            {
-                try
-                {
-                    await SendWsMessageAsync("phoenix", "heartbeat", new { });
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine($"Heartbeat error: {ex.Message}");
-                }
-                await Task.Delay(30000);
-            }
         }
 
         private async Task BroadcastSensorDataAsync()
@@ -935,9 +1003,71 @@ namespace SmartDogData
             await UpdateSimulationTriggerAsync("force_hungry_event", true);
         }
 
-        private async void btnSimPressure_Click(object sender, RoutedEventArgs e)
+        private async Task ApplySimulationTriggersToLampsAsync()
         {
-            await UpdateSimulationTriggerAsync("force_pressure_event", true);
+            try
+            {
+                string requestUrl = $"{SupabaseUrl}/rest/v1/simulation_triggers?id=eq.1&select=force_hot_event,force_cold_event,force_hungry_event";
+                using (var request = new HttpRequestMessage(HttpMethod.Get, requestUrl))
+                {
+                    request.Headers.Add("apikey", SupabaseKey);
+                    request.Headers.Add("Authorization", $"Bearer {SupabaseKey}");
+
+                    var response = await _httpClient.SendAsync(request);
+                    if (response.IsSuccessStatusCode)
+                    {
+                        string json = await response.Content.ReadAsStringAsync();
+                        using (var doc = JsonDocument.Parse(json))
+                        {
+                            var root = doc.RootElement;
+                            if (root.GetArrayLength() > 0)
+                            {
+                                var item = root[0];
+                                bool hot = item.GetProperty("force_hot_event").GetBoolean();
+                                bool cold = item.GetProperty("force_cold_event").GetBoolean();
+                                bool hungry = item.GetProperty("force_hungry_event").GetBoolean();
+
+                                _isSimulatingHot = hot;
+                                _isSimulatingCold = cold;
+                                _isSimulatingHungry = hungry;
+
+                                if (hot || cold) _state.Lamp1 = true;
+                                if (hungry) _state.Lamp2 = true;
+                            }
+                        }
+                    }
+                }
+
+                // 어드민 설정도 함께 가져오기
+                string settingsUrl = $"{SupabaseUrl}/rest/v1/admin_settings?id=eq.1&select=*";
+                using (var request = new HttpRequestMessage(HttpMethod.Get, settingsUrl))
+                {
+                    request.Headers.Add("apikey", SupabaseKey);
+                    request.Headers.Add("Authorization", $"Bearer {SupabaseKey}");
+
+                    var response = await _httpClient.SendAsync(request);
+                    if (response.IsSuccessStatusCode)
+                    {
+                        string json = await response.Content.ReadAsStringAsync();
+                        using (var doc = JsonDocument.Parse(json))
+                        {
+                            var root = doc.RootElement;
+                            if (root.GetArrayLength() > 0)
+                            {
+                                var item = root[0];
+                                _tempHotThreshold = item.GetProperty("temp_hot").GetDouble();
+                                _tempColdThreshold = item.GetProperty("temp_cold").GetDouble();
+                                _vibeMaxThreshold = (int)item.GetProperty("vibe_max").GetDouble();
+                                _pressMaxThreshold = (int)item.GetProperty("press_max").GetDouble();
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error fetching simulation triggers: {ex.Message}");
+            }
         }
 
         private async void txtFiberSensor_MouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e)

@@ -110,6 +110,20 @@
                     <TextBlock x:Name="txtWsState" Text="수집기 연결: 오프라인" FontWeight="SemiBold" Foreground="#475569" Margin="0,0,25,0" VerticalAlignment="Center"/>
 
                     <TextBlock x:Name="txtUserInfo" Text="사용자 님 환영합니다." FontSize="14" FontWeight="SemiBold" Foreground="#1E293B" VerticalAlignment="Center" Margin="0,0,20,0"/>
+                    <Button x:Name="btnShowHistory" Click="btnShowHistory_Click" Content="통계 📈" Width="70" Height="30" Margin="0,0,10,0" Background="#F1F5F9" Foreground="#475569" FontWeight="Bold" BorderThickness="0" Cursor="Hand">
+                        <Button.Resources>
+                            <Style TargetType="Border">
+                                <Setter Property="CornerRadius" Value="6"/>
+                            </Style>
+                        </Button.Resources>
+                    </Button>
+                    <Button x:Name="btnAdminSettings" Click="btnAdminSettings_Click" Content="설정 ⚙" Width="70" Height="30" Margin="0,0,10,0" Background="#F1F5F9" Foreground="#475569" FontWeight="Bold" BorderThickness="0" Cursor="Hand" Visibility="Collapsed">
+                        <Button.Resources>
+                            <Style TargetType="Border">
+                                <Setter Property="CornerRadius" Value="6"/>
+                            </Style>
+                        </Button.Resources>
+                    </Button>
                     <Button x:Name="btnLogout" Click="btnLogout_Click" Content="로그아웃" Style="{StaticResource LogoutButton}" Width="85" Height="30"/>
                 </StackPanel>
             </Grid>
@@ -155,17 +169,14 @@
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
 
                             <Button x:Name="btnAc" Grid.Row="0" Content="에어컨 작동" Style="{StaticResource PremiumButton}" Margin="0,5"
-                                    PreviewMouseDown="btnAc_MouseDown" PreviewMouseUp="btnAc_MouseUp"/>
+                                    Click="btnAc_Click"/>
                             <Button x:Name="btnHeater" Grid.Row="1" Content="히터 작동" Style="{StaticResource PremiumButton}" Margin="0,5"
-                                    PreviewMouseDown="btnHeater_MouseDown" PreviewMouseUp="btnHeater_MouseUp"/>
+                                    Click="btnHeater_Click"/>
                             <Button x:Name="btnFeeder" Grid.Row="2" Content="사료 공급" Style="{StaticResource PremiumButton}" Margin="0,5"
-                                    PreviewMouseDown="btnFeeder_MouseDown" PreviewMouseUp="btnFeeder_MouseUp"/>
-                            <Button x:Name="btnCollarRelief" Grid.Row="3" Content="목줄 압박 완화 (PCST)" Style="{StaticResource PremiumButton}" Margin="0,5"
-                                    PreviewMouseDown="btnCollarRelief_MouseDown" PreviewMouseUp="btnCollarRelief_MouseUp"/>
+                                    Click="btnFeeder_Click"/>
                         </Grid>
                     </StackPanel>
                 </Border>

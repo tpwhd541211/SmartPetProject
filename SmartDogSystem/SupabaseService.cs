@@ -8,6 +8,30 @@ using System.Threading.Tasks;
 
 namespace SmartDogSystem
 {
+    public class SensorHistory
+    {
+        [JsonPropertyName("id")]
+        public long Id { get; set; }
+
+        [JsonPropertyName("device_id")]
+        public int DeviceId { get; set; }
+
+        [JsonPropertyName("temperature")]
+        public double Temperature { get; set; }
+
+        [JsonPropertyName("humidity")]
+        public double Humidity { get; set; }
+
+        [JsonPropertyName("vibration")]
+        public double Vibration { get; set; }
+
+        [JsonPropertyName("pressure")]
+        public double Pressure { get; set; }
+
+        [JsonPropertyName("created_at")]
+        public DateTime CreatedAt { get; set; }
+    }
+
     public class SimulationTriggers
     {
         [JsonPropertyName("force_hot_event")]
@@ -21,6 +45,23 @@ namespace SmartDogSystem
 
         [JsonPropertyName("force_pressure_event")]
         public bool ForcePressureEvent { get; set; }
+    }
+    public class AdminSettings
+    {
+        [JsonPropertyName("id")]
+        public int Id { get; set; }
+
+        [JsonPropertyName("temp_hot")]
+        public double TempHot { get; set; }
+
+        [JsonPropertyName("temp_cold")]
+        public double TempCold { get; set; }
+
+        [JsonPropertyName("vibe_max")]
+        public double VibeMax { get; set; }
+
+        [JsonPropertyName("press_max")]
+        public double PressMax { get; set; }
     }
 
     public class CollarStatus
@@ -438,7 +479,7 @@ namespace SmartDogSystem
         }
 
         // --- Simulation: 플래그 업데이트 ---
-        public static async Task<bool> UpdateSimulationTriggerAsync(string fieldName, bool value)
+        public static async Task UpdateSimulationTriggerAsync(string fieldName, bool value)
         {
             try
             {
@@ -453,14 +494,79 @@ namespace SmartDogSystem
                     request.Content = new StringContent(json, Encoding.UTF8, "application/json");
 
                     var response = await _httpClient.SendAsync(request);
+                    if (!response.IsSuccessStatusCode)
+                    {
+                        Console.WriteLine($"Error patching trigger: {response.StatusCode}");
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error patching simulation trigger: {ex.Message}");
+            }
+        }
+
+        public static async Task<AdminSettings?> GetAdminSettingsAsync()
+        {
+            try
+            {
+                string requestUrl = $"{SupabaseUrl}/rest/v1/admin_settings?id=eq.1&select=*";
+                using (var request = new HttpRequestMessage(HttpMethod.Get, requestUrl))
+                {
+                    request.Headers.Add("apikey", SupabaseKey);
+                    request.Headers.Add("Authorization", $"Bearer {SupabaseKey}");
+
+                    var response = await _httpClient.SendAsync(request);
+                    if (response.IsSuccessStatusCode)
+                    {
+                        string json = await response.Content.ReadAsStringAsync();
+                        using (var doc = JsonDocument.Parse(json))
+                        {
+                            var root = doc.RootElement;
+                            if (root.ValueKind == JsonValueKind.Array && root.GetArrayLength() > 0)
+                            {
+                                return JsonSerializer.Deserialize<AdminSettings>(root[0].GetRawText());
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error fetching admin settings: {ex.Message}");
+            }
+            return null;
+        }
+
+        public static async Task<bool> UpdateAdminSettingsAsync(double tempHot, double tempCold, double vibeMax, double pressMax)
+        {
+            try
+            {
+                string requestUrl = $"{SupabaseUrl}/rest/v1/admin_settings?id=eq.1";
+                using (var request = new HttpRequestMessage(HttpMethod.Patch, requestUrl))
+                {
+                    request.Headers.Add("apikey", SupabaseKey);
+                    request.Headers.Add("Authorization", $"Bearer {SupabaseKey}");
+
+                    var payload = new
+                    {
+                        temp_hot = tempHot,
+                        temp_cold = tempCold,
+                        vibe_max = vibeMax,
+                        press_max = pressMax
+                    };
+                    string json = JsonSerializer.Serialize(payload);
+                    request.Content = new StringContent(json, Encoding.UTF8, "application/json");
+
+                    var response = await _httpClient.SendAsync(request);
                     return response.IsSuccessStatusCode;
                 }
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"UpdateSimulationTriggerAsync Error: {ex.Message}");
+                Console.WriteLine($"Error updating admin settings: {ex.Message}");
+                return false;
             }
-            return false;
         }
         // --- Collar State: 전원 상태 읽기 ---
         public static async Task<bool> GetCollarPowerAsync()
@@ -493,6 +599,35 @@ namespace SmartDogSystem
                 Console.WriteLine($"GetCollarPowerAsync Error: {ex.Message}");
             }
             return false; // 테이블 없거나 오류 시 false 반환
+        }
+
+        // --- Sensor History ---
+        public static async Task<List<SensorHistory>> GetSensorHistoryAsync(int days = 1)
+        {
+            var results = new List<SensorHistory>();
+            try
+            {
+                var pastDate = DateTime.UtcNow.AddDays(-days).ToString("yyyy-MM-ddTHH:mm:ss.fffZ");
+                string requestUrl = $"{SupabaseUrl}/rest/v1/sensor_history?created_at=gte.{pastDate}&order=created_at.asc";
+                using (var request = new HttpRequestMessage(HttpMethod.Get, requestUrl))
+                {
+                    request.Headers.Add("apikey", SupabaseKey);
+                    request.Headers.Add("Authorization", $"Bearer {SupabaseKey}");
+
+                    var response = await _httpClient.SendAsync(request);
+                    if (response.IsSuccessStatusCode)
+                    {
+                        string json = await response.Content.ReadAsStringAsync();
+                        var data = JsonSerializer.Deserialize<List<SensorHistory>>(json);
+                        if (data != null) results = data;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"GetSensorHistory Error: {ex.Message}");
+            }
+            return results;
         }
     }
 }

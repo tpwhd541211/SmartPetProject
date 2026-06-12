@@ -35,20 +35,31 @@ namespace SmartDogSystem
         private bool _forceHotActive = false;
         private bool _forceColdActive = false;
         private bool _forceHungryActive = false;
-        private bool _forcePressureActive = false;
+
+        private DateTime _hotResolvedTime = DateTime.MinValue;
+        private DateTime _coldResolvedTime = DateTime.MinValue;
+        private DateTime _hungryResolvedTime = DateTime.MinValue;
 
         private double _tempOffset = 0.0;
         private double _vibeOffset = 0.0;
-        private double _pressOffset = 0.0;
 
-        private bool _isCollarReliefActive = false;
-        private DispatcherTimer? _simulationTimer;
+        // 동적 상한값 변수
+        private double _tempHotThreshold = 30.0;
+        private double _tempColdThreshold = 18.0;
+        private double _vibeMaxThreshold = 4000.0;
+        private double _pressMaxThreshold = 2000.0;
 
         // 압력 감지 상태 머신 변수
         private int _pressureSeqState = 0; // 0: 대기/착용, 1: 해제감지, 2: 재착용감지 및 대기
         private bool _pressurePopupShown = false;
 
-        private CollarStatus? _lastStatus;
+        private CollarStatus? _lastStatus = null;
+
+        private bool _isAcOn = false;
+        private bool _isHeaterOn = false;
+        private bool _isFeederOn = false;
+
+        private DispatcherTimer? _simulationTimer;
 
         public ObservableCollection<double> VibrationValues { get; set; } = new ObservableCollection<double>();
         public ObservableCollection<double> PressureValues { get; set; } = new ObservableCollection<double>();
@@ -63,6 +74,11 @@ namespace SmartDogSystem
 
             txtUserInfo.Text = $"{_profile.Name} 보호자님";
             txtDogName.Text = $"{_profile.DogName} (반려견)";
+
+            if (_profile.Role == "관리자")
+            {
+                btnAdminSettings.Visibility = Visibility.Visible;
+            }
 
             // Line chart setup
             ChartSeries = new ISeries[]
@@ -128,12 +144,10 @@ namespace SmartDogSystem
             btnAc.IsEnabled = isAttached;
             btnHeater.IsEnabled = isAttached;
             btnFeeder.IsEnabled = isAttached;
-            btnCollarRelief.IsEnabled = isAttached;
 
             if (!isAttached)
             {
                 bdDogStatus.Background = _inactiveBrush;
-                txtDogStatus.Text = "미착용";
                 txtDogStatus.Foreground = Brushes.White;
             }
         }
@@ -197,7 +211,7 @@ namespace SmartDogSystem
                 topic = topic,
                 @event = eventName,
                 payload = payload,
-                ref_id = _wsRef++.ToString()
+                @ref = _wsRef++.ToString()
             };
 
             string json = JsonSerializer.Serialize(msg);
@@ -277,6 +291,10 @@ namespace SmartDogSystem
             }
             catch (Exception ex)
             {
+                Dispatcher.Invoke(() => {
+                    txtWsState.Text = $"Parse Error: {ex.Message}";
+                    txtWsState.Foreground = _warningBrush;
+                });
                 Console.WriteLine($"Parse error: {ex.Message}");
             }
         }
@@ -307,7 +325,7 @@ namespace SmartDogSystem
                 txtValVibe.Text = "--- Hz";
                 txtValPress.Text = "--- Pa";
 
-                txtDogStatus.Text = "미착용";
+                txtDogStatus.Text = "미착용 (전원 OFF)";
                 txtDogStatus.Foreground = Brushes.White;
                 bdDogStatus.Background = _inactiveBrush;
 
@@ -320,12 +338,17 @@ namespace SmartDogSystem
             bool isAttached = status.FiberActive && status.ProximityActive;
             if (!isAttached)
             {
+                // 압박 이벤트 중 해제(1) 상태로 전이
+                if (_pressurePopupShown && _pressureSeqState == 0)
+                {
+                    _pressureSeqState = 1;
+                }
                 txtValTemp.Text = "--.- ℃";
                 txtValHumid.Text = "--.- %";
                 txtValVibe.Text = "--- Hz";
                 txtValPress.Text = "--- Pa";
 
-                txtDogStatus.Text = "미착용";
+                txtDogStatus.Text = "미착용 (센서 떨어짐)";
                 txtDogStatus.Foreground = Brushes.White;
                 bdDogStatus.Background = _inactiveBrush;
 
@@ -349,12 +372,22 @@ namespace SmartDogSystem
                     _vibeOffset = Math.Max(0, _vibeOffset - 200);
                 }
 
-                if (_tempOffset <= 0 || displayedTemp <= 30.0)
+                if (_tempOffset <= 0 || displayedTemp <= _tempHotThreshold)
                 {
                     _forceHotActive = false;
                     _tempOffset = 0;
                     _vibeOffset = 0;
                     _ = SupabaseService.UpdateSimulationTriggerAsync("force_hot_event", false);
+                    _hotResolvedTime = DateTime.Now;
+
+                    if (_isAcOn)
+                    {
+                        _isAcOn = false;
+                        _ = SendControlBroadcastAsync(_isAcOn, _isHeaterOn, _isFeederOn);
+                        
+                        btnAc.ClearValue(System.Windows.Controls.Control.BackgroundProperty);
+                        btnAc.ClearValue(System.Windows.Controls.Control.ForegroundProperty);
+                    }
                 }
             }
 
@@ -369,12 +402,22 @@ namespace SmartDogSystem
                     _vibeOffset = Math.Max(0, _vibeOffset - 200);
                 }
 
-                if (_tempOffset >= 0 || displayedTemp >= 18.0)
+                if (_tempOffset >= 0 || displayedTemp >= _tempColdThreshold)
                 {
                     _forceColdActive = false;
                     _tempOffset = 0;
                     _vibeOffset = 0;
                     _ = SupabaseService.UpdateSimulationTriggerAsync("force_cold_event", false);
+                    _coldResolvedTime = DateTime.Now;
+
+                    if (_isHeaterOn)
+                    {
+                        _isHeaterOn = false;
+                        _ = SendControlBroadcastAsync(_isAcOn, _isHeaterOn, _isFeederOn);
+                        
+                        btnHeater.ClearValue(System.Windows.Controls.Control.BackgroundProperty);
+                        btnHeater.ClearValue(System.Windows.Controls.Control.ForegroundProperty);
+                    }
                 }
             }
 
@@ -387,51 +430,51 @@ namespace SmartDogSystem
                     _vibeOffset = Math.Max(0, _vibeOffset - 200);
                 }
 
-                if (_vibeOffset <= 0 || displayedVibe < 4000.0)
+                if (_vibeOffset <= 0 || displayedVibe <= 500)
                 {
                     _forceHungryActive = false;
                     _vibeOffset = 0;
                     _ = SupabaseService.UpdateSimulationTriggerAsync("force_hungry_event", false);
+                    _hungryResolvedTime = DateTime.Now;
+
+                    if (_isFeederOn)
+                    {
+                        _isFeederOn = false;
+                        _ = SendControlBroadcastAsync(_isAcOn, _isHeaterOn, _isFeederOn);
+                        
+                        btnFeeder.ClearValue(System.Windows.Controls.Control.BackgroundProperty);
+                        btnFeeder.ClearValue(System.Windows.Controls.Control.ForegroundProperty);
+                    }
                 }
             }
 
-            // 4. 압박 이벤트 감지 및 해소 (PCST 특수 상태머신)
-            if (_forcePressureActive)
+            // 4. 압박 이벤트 감지 및 해소 (PCST 특수 상태머신 - 물리 센서 기반)
+            if (status.DogStatus == "압박" || _pressurePopupShown)
             {
-                displayedPress += _pressOffset;
-
-                // 착용(1) -> 해제(0) 전이 확인 (DogStatus가 미착용이 된 경우)
-                if (_pressureSeqState == 0 && status.DogStatus == "미착용")
+                if (!_pressurePopupShown)
                 {
-                    _pressureSeqState = 1;
+                    _pressurePopupShown = true;
+                    MessageBox.Show("목줄 압박 이벤트가 발생하였습니다! (압력 2000Pa 이상)\n\n이벤트 해소를 위해 목줄을 뗐다(해제)가 다시 착용해 주시기 바랍니다.", "이벤트 감지", MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
-                // 해제(0) -> 재착용(1) 전이 확인 (DogStatus가 다시 미착용이 아니게 된 경우)
-                else if (_pressureSeqState == 1 && status.DogStatus != "미착용")
+
+                // 착용 상태이므로, 만약 해제(1) 상태였다면 재착용(2)으로 전이
+                if (_pressureSeqState == 1)
                 {
                     _pressureSeqState = 2;
 
-                    // 재착용 시 압력이 여전히 높으면 팝업 노출
-                    if (displayedPress >= 2000.0 && !_pressurePopupShown)
+                    // 재착용 시 압력이 여전히 높으면 팝업 다시 노출
+                    if (status.Pressure >= _pressMaxThreshold)
                     {
-                        _pressurePopupShown = true;
                         MessageBox.Show("PCST 기계의 압력게이지를 낮춰 주시기 바랍니다.", "목줄 압박 해제 안내", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        _pressureSeqState = 0; // 다시 해제부터 하도록 초기화
                     }
                 }
 
-                // 완화 버튼 누르는 동안 오프셋 차감
-                if (_isCollarReliefActive)
+                // 해소 조건: 반드시 [재착용 완료(State 2)]이고, [표시 압력 < _pressMaxThreshold]여야 해소
+                if (_pressureSeqState == 2 && displayedPress < _pressMaxThreshold)
                 {
-                    _pressOffset = Math.Max(0, _pressOffset - 100);
-                }
-
-                // 해소 조건: 반드시 [재착용 완료(State 2)]이고, [표시 압력 < 2000Pa]여야 해소
-                if (_pressureSeqState == 2 && displayedPress < 2000.0)
-                {
-                    _forcePressureActive = false;
-                    _pressOffset = 0;
                     _pressureSeqState = 0;
                     _pressurePopupShown = false;
-                    _ = SupabaseService.UpdateSimulationTriggerAsync("force_pressure_event", false);
                 }
             }
 
@@ -450,7 +493,11 @@ namespace SmartDogSystem
                 displayedStatus = "정상";
             }
 
-            if (_forceHotActive && displayedTemp > 30.0)
+            if (_pressurePopupShown)
+            {
+                displayedStatus = "압박";
+            }
+            else if (_forceHotActive && displayedTemp > 30.0)
             {
                 displayedStatus = "더움";
             }
@@ -461,10 +508,6 @@ namespace SmartDogSystem
             else if (_forceHungryActive && displayedVibe >= 4000.0)
             {
                 displayedStatus = "배고픔";
-            }
-            else if (_forcePressureActive && displayedPress >= 2000.0)
-            {
-                displayedStatus = "압박";
             }
 
             txtDogStatus.Text = displayedStatus;
@@ -523,52 +566,82 @@ namespace SmartDogSystem
         }
 
         // --- 제어 단추 클릭 이벤트 ---
-        private async void btnAc_MouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        private async void btnAc_Click(object sender, RoutedEventArgs e)
         {
-            bool feeder = _lastStatus?.FeederActive ?? false;
-            await SendControlBroadcastAsync(true, false, feeder);
+            if (_forceHotActive)
+            {
+                if (_isAcOn) return; // 이미 동작 중이면 무시
+                
+                _isAcOn = true;
+                btnAc.Background = _normalBrush;
+                btnAc.Foreground = Brushes.White;
+                await SendControlBroadcastAsync(_isAcOn, _isHeaterOn, _isFeederOn);
+            }
+            else
+            {
+                // 원샷 동작
+                btnAc.Background = _normalBrush;
+                btnAc.Foreground = Brushes.White;
+                await SendControlBroadcastAsync(true, _isHeaterOn, _isFeederOn);
+                
+                await Task.Delay(200);
+                
+                btnAc.ClearValue(System.Windows.Controls.Control.BackgroundProperty);
+                btnAc.ClearValue(System.Windows.Controls.Control.ForegroundProperty);
+                await SendControlBroadcastAsync(false, _isHeaterOn, _isFeederOn);
+            }
         }
 
-        private async void btnAc_MouseUp(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        private async void btnHeater_Click(object sender, RoutedEventArgs e)
         {
-            bool feeder = _lastStatus?.FeederActive ?? false;
-            await SendControlBroadcastAsync(false, false, feeder);
+            if (_forceColdActive)
+            {
+                if (_isHeaterOn) return;
+                
+                _isHeaterOn = true;
+                btnHeater.Background = _normalBrush;
+                btnHeater.Foreground = Brushes.White;
+                await SendControlBroadcastAsync(_isAcOn, _isHeaterOn, _isFeederOn);
+            }
+            else
+            {
+                // 원샷 동작
+                btnHeater.Background = _normalBrush;
+                btnHeater.Foreground = Brushes.White;
+                await SendControlBroadcastAsync(_isAcOn, true, _isFeederOn);
+                
+                await Task.Delay(200);
+                
+                btnHeater.ClearValue(System.Windows.Controls.Control.BackgroundProperty);
+                btnHeater.ClearValue(System.Windows.Controls.Control.ForegroundProperty);
+                await SendControlBroadcastAsync(_isAcOn, false, _isFeederOn);
+            }
         }
 
-        private async void btnHeater_MouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        private async void btnFeeder_Click(object sender, RoutedEventArgs e)
         {
-            bool feeder = _lastStatus?.FeederActive ?? false;
-            await SendControlBroadcastAsync(false, true, feeder);
-        }
-
-        private async void btnHeater_MouseUp(object sender, System.Windows.Input.MouseButtonEventArgs e)
-        {
-            bool feeder = _lastStatus?.FeederActive ?? false;
-            await SendControlBroadcastAsync(false, false, feeder);
-        }
-
-        private async void btnFeeder_MouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
-        {
-            bool ac = _lastStatus?.AcActive ?? false;
-            bool heater = _lastStatus?.HeaterActive ?? false;
-            await SendControlBroadcastAsync(ac, heater, true);
-        }
-
-        private async void btnFeeder_MouseUp(object sender, System.Windows.Input.MouseButtonEventArgs e)
-        {
-            bool ac = _lastStatus?.AcActive ?? false;
-            bool heater = _lastStatus?.HeaterActive ?? false;
-            await SendControlBroadcastAsync(ac, heater, false);
-        }
-
-        private void btnCollarRelief_MouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
-        {
-            _isCollarReliefActive = true;
-        }
-
-        private void btnCollarRelief_MouseUp(object sender, System.Windows.Input.MouseButtonEventArgs e)
-        {
-            _isCollarReliefActive = false;
+            if (_forceHungryActive)
+            {
+                if (_isFeederOn) return;
+                
+                _isFeederOn = true;
+                btnFeeder.Background = _normalBrush;
+                btnFeeder.Foreground = Brushes.White;
+                await SendControlBroadcastAsync(_isAcOn, _isHeaterOn, _isFeederOn);
+            }
+            else
+            {
+                // 원샷 동작
+                btnFeeder.Background = _normalBrush;
+                btnFeeder.Foreground = Brushes.White;
+                await SendControlBroadcastAsync(_isAcOn, _isHeaterOn, true);
+                
+                await Task.Delay(200);
+                
+                btnFeeder.ClearValue(System.Windows.Controls.Control.BackgroundProperty);
+                btnFeeder.ClearValue(System.Windows.Controls.Control.ForegroundProperty);
+                await SendControlBroadcastAsync(_isAcOn, _isHeaterOn, false);
+            }
         }
 
         // --- 시뮬레이션 타이머 감시 ---
@@ -602,16 +675,32 @@ namespace SmartDogSystem
                 return;
             }
 
+            // 미착용 상태면 트리거 확인 불필요
+            if (_lastStatus.DogStatus == "미착용")
+            {
+                return;
+            }
+
+            // 어드민 설정 가져오기
+            var adminSettings = await SupabaseService.GetAdminSettingsAsync();
+            if (adminSettings != null)
+            {
+                _tempHotThreshold = adminSettings.TempHot;
+                _tempColdThreshold = adminSettings.TempCold;
+                _vibeMaxThreshold = adminSettings.VibeMax;
+                _pressMaxThreshold = adminSettings.PressMax;
+            }
+
             var triggers = await SupabaseService.GetSimulationTriggersAsync();
             if (triggers != null)
             {
                 // 더움
-                if (triggers.ForceHotEvent && !_forceHotActive)
+                if (triggers.ForceHotEvent && !_forceHotActive && (DateTime.Now - _hotResolvedTime).TotalSeconds > 5)
                 {
                     _forceHotActive = true;
                     _tempOffset = 10.0;
-                    _vibeOffset = 4000.0;
-                    MessageBox.Show("고온(더움) 경고 이벤트가 발생하였습니다! (온도 +10.0℃, 진동 +4000Hz)", "이벤트 감지", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    _vibeOffset = _vibeMaxThreshold;
+                    MessageBox.Show($"고온(더움) 경고 이벤트가 발생하였습니다! (온도 +10.0℃, 진동 +{_vibeMaxThreshold}Hz)", "이벤트 감지", MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
                 else if (!triggers.ForceHotEvent && _forceHotActive)
                 {
@@ -621,12 +710,12 @@ namespace SmartDogSystem
                 }
 
                 // 추움
-                if (triggers.ForceColdEvent && !_forceColdActive)
+                if (triggers.ForceColdEvent && !_forceColdActive && (DateTime.Now - _coldResolvedTime).TotalSeconds > 5)
                 {
                     _forceColdActive = true;
                     _tempOffset = -10.0;
-                    _vibeOffset = 4000.0;
-                    MessageBox.Show("저온(추움) 경고 이벤트가 발생하였습니다! (온도 -10.0℃, 진동 +4000Hz)", "이벤트 감지", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    _vibeOffset = _vibeMaxThreshold;
+                    MessageBox.Show($"저온(추움) 경고 이벤트가 발생하였습니다! (온도 -10.0℃, 진동 +{_vibeMaxThreshold}Hz)", "이벤트 감지", MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
                 else if (!triggers.ForceColdEvent && _forceColdActive)
                 {
@@ -636,33 +725,16 @@ namespace SmartDogSystem
                 }
 
                 // 배고픔
-                if (triggers.ForceHungryEvent && !_forceHungryActive)
+                if (triggers.ForceHungryEvent && !_forceHungryActive && (DateTime.Now - _hungryResolvedTime).TotalSeconds > 5)
                 {
                     _forceHungryActive = true;
-                    _vibeOffset = 4000.0;
-                    MessageBox.Show("배고픔 경고 이벤트가 발생하였습니다! (진동 +4000Hz)", "이벤트 감지", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    _vibeOffset = _vibeMaxThreshold;
+                    MessageBox.Show($"배고픔 경고 이벤트가 발생하였습니다! (진동 +{_vibeMaxThreshold}Hz)", "이벤트 감지", MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
                 else if (!triggers.ForceHungryEvent && _forceHungryActive)
                 {
                     _forceHungryActive = false;
                     _vibeOffset = 0;
-                }
-
-                // 압박
-                if (triggers.ForcePressureEvent && !_forcePressureActive)
-                {
-                    _forcePressureActive = true;
-                    _pressOffset = 2000.0;
-                    _pressureSeqState = 0; // 초기 상태
-                    _pressurePopupShown = false;
-                    MessageBox.Show("목줄 압박 이벤트가 발생하였습니다! (압력 +2000Pa)\n\n이벤트 해소를 위해 목줄을 뗐다(해제)가 다시 착용해 주시기 바랍니다.", "이벤트 감지", MessageBoxButton.OK, MessageBoxImage.Warning);
-                }
-                else if (!triggers.ForcePressureEvent && _forcePressureActive)
-                {
-                    _forcePressureActive = false;
-                    _pressOffset = 0;
-                    _pressureSeqState = 0;
-                    _pressurePopupShown = false;
                 }
             }
         }
@@ -676,6 +748,20 @@ namespace SmartDogSystem
             MainWindow loginWindow = new MainWindow();
             loginWindow.Show();
             this.Close();
+        }
+
+        private void btnAdminSettings_Click(object sender, RoutedEventArgs e)
+        {
+            AdminSettingsWindow settingsWindow = new AdminSettingsWindow();
+            settingsWindow.Owner = this;
+            settingsWindow.ShowDialog();
+        }
+
+        private void btnShowHistory_Click(object sender, RoutedEventArgs e)
+        {
+            HistoryChartWindow historyWindow = new HistoryChartWindow();
+            historyWindow.Owner = this;
+            historyWindow.ShowDialog();
         }
 
         protected override void OnClosed(EventArgs e)
